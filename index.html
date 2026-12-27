@@ -144,6 +144,28 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 #bside #binfo{font-size:10px;line-height:1.45;color:#5a3a10;background:transparent!important;padding:0!important;white-space:normal!important}
 #bside .blegend{font-size:9.5px;line-height:1.6;color:#5a3a10;border-top:1px solid #c9a84a;padding-top:4px}
 @media(max-width:370px){#bside{flex-basis:106px}}
+/* v22 資訊欄移至地圖下方: 地圖填滿寬+下方米黃資訊欄 */
+#battle{flex-direction:column}
+#hexwrap{flex:1 1 auto;width:100%;height:auto;min-height:0}
+.hex .doll{width:clamp(24px,7.6vw,34px)}
+.unitbox .nm{font-size:8px;max-width:36px}
+#bside{flex:0 0 auto;width:100%;border-left:none;border-top:4px double #8a6d1f;padding:5px 7px 6px;gap:3px;overflow:visible}
+#bside .bhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#bside .bprov{font-size:13px}
+#bside .bvs{border-bottom:none;padding-bottom:0;font-size:12.5px}
+#bside .bdir{margin-left:auto;font-size:10.5px;color:#5a1010;font-weight:bold;white-space:nowrap}
+#bside .bstats2{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;border-top:2px solid #2a4a9a;border-bottom:1px solid #c9a84a;padding:3px 0}
+#bside .bcell{text-align:center;font-size:10.5px;line-height:1.3;font-variant-numeric:tabular-nums;min-width:0}
+#bside .bcell .cl{display:block;color:#2a2a8a;font-weight:bold;font-size:10px;white-space:nowrap}
+#bside .bcell .cv{white-space:nowrap}
+#bside .bcell .cv b{color:#a01616}
+#bside .bmid{display:flex;align-items:baseline;gap:7px;min-height:15px}
+#bside .bsel{flex:0 0 auto}
+#bside #binfo{flex:1 1 auto;font-size:10.5px;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+#bside .bcmds{grid-template-columns:repeat(6,1fr)}
+#bside .bcmds button{padding:7px 0;font-size:11px;letter-spacing:0}
+#bside .blegend{border-top:none;padding-top:1px;font-size:10px;line-height:1.35;white-space:nowrap;overflow-x:auto}
+@media(max-width:370px){#bside .bcmds button{font-size:10px}#bside .bcell{font-size:9.5px}}
 </style></head><body>
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="endMonth" class="hidden">結束本月▶</button></div>
 
@@ -467,43 +489,85 @@ function reachable(u){let dist={},key=(x,y)=>x+","+y;dist[key(u.x,u.y)]=0;let q=
    let nc=cx+moveCost(cell,u);if(nc>u.mp)continue;
    if(dist[key(nx,ny)]===undefined||nc<dist[key(nx,ny)]){dist[key(nx,ny)]=nc;q.push([nc,nx,ny])}}}
  return dist}
+// ===== v22 各省戰場依民國時期地理逐省制定: 地形比例/河流走向/鐵路線/重要城市與省會位置/長城 =====
+// w=[平原,丘陵,樹林,山地]比例 mb=山地偏向方位 river/rail/wall=走向路徑 cities=[名,x,y](首位省會,依實際相對位置)
+const _H=(y,a=0,b=9)=>Array.from({length:b-a+1},(_,i)=>[a+i,y]);
+const _V=(x,a=0,b=7)=>Array.from({length:b-a+1},(_,i)=>[x,a+i]);
+const _P=t=>t.split(" ").map(v=>v.split(",").map(Number));
+const PROV_GEO={
+"黑龍江":{w:[45,20,25,10],mb:"n",rn:"黑龍江・嫩江",river:[_H(0),_V(1,1,7)],ln:"濱洲線",rail:[_H(5)],cities:[["齊齊哈爾",2,6],["佳木斯",7,3]]},
+"嫩江":{w:[50,20,20,10],mb:"n",rn:"嫩江",river:[_V(4)],ln:"平齊線・濱洲線",rail:[_V(6),_H(6,0,6)],cities:[["齊齊哈爾",5,6],["北安",5,2]]},
+"興安":{w:[35,25,25,15],mb:"w",rn:"額爾古納河",river:[_V(0)],ln:"濱洲線",rail:[_H(4)],cities:[["海拉爾",3,3],["滿洲里",1,3]]},
+"松江":{w:[45,20,25,10],mb:"e",rn:"松花江",river:[_H(3)],ln:"中東鐵路",rail:[_H(4),_V(5)],cities:[["哈爾濱",5,4],["牡丹江",7,6]]},
+"合江":{w:[40,20,30,10],mb:"s",rn:"松花江・黑龍江",river:[_P("0,6 1,6 2,6 2,5 3,5 4,5 4,4 5,4 6,4 6,3 7,3 7,2 8,2 8,1 9,1")],ln:"綏佳線",rail:[_V(6,4,7),_H(4,6,9)],cities:[["佳木斯",6,3],["同江",7,1]]},
+"吉林":{w:[35,25,30,10],mb:"e",rn:"松花江・圖們江",river:[_P("4,4 5,4 6,4 6,3 7,3 8,3 8,2 9,2"),_V(9,3,6)],ln:"吉長線・吉敦線",rail:[_P("0,4 1,4 2,4 3,4 4,4 5,5 6,5 7,5 8,5")],cities:[["吉林",6,5],["長春",3,4],["延吉",8,5]]},
+"遼北":{w:[55,20,15,10],mb:"e",rn:"遼河",river:[_V(3)],ln:"南滿鐵路",rail:[_V(5)],cities:[["四平",5,4],["遼源",7,5]]},
+"安東":{w:[30,30,30,10],mb:"n",rn:"鴨綠江",river:[_V(8)],ln:"安奉線",rail:[_P("1,1 2,1 2,2 3,2 3,3 4,3 4,4 5,4 5,5 6,5 6,6 7,6")],cities:[["通化",6,2],["安東",7,6]]},
+"遼寧":{w:[50,20,15,15],mb:"e",rn:"遼河",river:[_V(2)],ln:"南滿鐵路・京奉線",rail:[_V(5),_H(6,0,5)],wall:_P("6,1 7,1 7,2 8,2"),cities:[["瀋陽",5,3],["大連",4,7],["錦州",1,5]]},
+"熱河":{w:[25,35,20,20],mb:"n",rn:"灤河",river:[_P("3,0 3,1 3,2 4,2 4,3 4,4 5,4 5,5")],ln:"錦承線",rail:[_P("9,5 8,5 7,5 6,5 5,5 4,5 3,6 2,6")],wall:_H(7,2,8),cities:[["承德",4,5],["赤峰",6,2]]},
+"察哈爾":{w:[35,35,10,20],mb:"n",rn:"洋河",river:[_H(5,3,9)],ln:"平綏線",rail:[_H(4)],wall:_H(3,0,7),cities:[["張家口",6,4],["大同",2,5]]},
+"綏遠":{w:[45,30,5,20],mb:"n",rn:"黃河",river:[_H(6)],ln:"平綏線",rail:[_H(4)],wall:_H(2,1,8),cities:[["歸綏",6,4],["包頭",3,5]]},
+"寧夏":{w:[40,30,5,25],mb:"w",rn:"黃河",river:[_V(5)],ln:null,rail:null,wall:_P("1,1 2,1 2,2 3,2 3,3"),cities:[["銀川",6,3],["吳忠",6,5]]},
+"甘肅":{w:[30,35,10,25],mb:"s",rn:"黃河",river:[_P("9,3 8,3 7,3 7,4 6,4 6,5 5,5 5,6 5,7")],ln:"隴海線(東段)",rail:[_H(5,6,9)],wall:_P("0,2 1,2 2,2 2,3 3,3"),cities:[["蘭州",6,4],["天水",8,5],["酒泉",2,1]]},
+"青海":{w:[20,30,10,40],mb:"w",rn:"湟水・黃河",river:[_H(3,5,9),_P("9,6 8,6 7,6 7,7")],ln:null,rail:null,cities:[["西寧",7,2],["格爾木",2,5]]},
+"新疆":{w:[55,30,5,10],mb:"n",rn:"伊犁河・塔里木河",river:[_H(2,0,3),_H(6,2,8)],ln:null,rail:null,cities:[["迪化",5,2],["喀什",1,6],["伊寧",2,3]]},
+"西藏":{w:[15,25,10,50],mb:"s",rn:"雅魯藏布江",river:[_H(5)],ln:null,rail:null,cities:[["拉薩",6,4],["日喀則",3,4]]},
+"西康":{w:[20,25,25,30],mb:"w",rn:"雅礱江・大渡河",river:[_V(3),_V(6)],ln:null,rail:null,cities:[["康定",5,3],["雅安",7,4]]},
+"四川":{w:[40,25,15,20],mb:"w",rn:"長江・岷江",river:[_H(6,3,9),_V(4,2,6)],ln:null,rail:null,cities:[["成都",3,3],["重慶",7,5],["綿陽",4,1]]},
+"雲南":{w:[25,30,25,20],mb:"w",rn:"金沙江・瀾滄江",river:[_H(1,2,9),_V(2,2,7)],ln:"滇越線",rail:[_P("5,4 6,4 6,5 7,5 7,6 8,6 8,7")],cities:[["昆明",5,4],["大理",3,3]]},
+"貴州":{w:[25,35,20,20],mb:"w",rn:"烏江",river:[_P("2,2 3,2 4,2 4,3 5,3 6,3 7,3 8,3")],ln:"黔桂線(部分)",rail:[_P("9,7 8,7 8,6 7,6")],cities:[["貴陽",5,4],["遵義",5,2]]},
+"廣西":{w:[35,30,20,15],mb:"n",rn:"西江・桂江",river:[_H(5),_P("7,0 7,1 7,2 7,3 6,3 6,4 6,5")],ln:"湘桂線",rail:[_P("9,1 8,1 8,2 8,3 7,3 7,4 6,4 5,4 4,4 4,5")],cities:[["桂林",7,2],["南寧",4,6],["柳州",5,3]]},
+"廣東":{w:[45,25,20,10],mb:"n",rn:"珠江",river:[_H(4)],ln:"粵漢線・廣九線",rail:[_V(5,0,4),_P("5,4 6,4 6,5 7,5 7,6")],cities:[["廣州",5,4],["汕頭",8,3],["湛江",2,6]]},
+"湖南":{w:[40,30,20,10],mb:"w",rn:"湘江・洞庭湖",river:[_V(6,2,7),_P("5,1 6,1 7,1 7,0 6,0")],ln:"粵漢線",rail:[_V(7)],cities:[["長沙",7,3],["衡陽",7,5],["常德",4,2]]},
+"湖北":{w:[50,20,15,15],mb:"w",rn:"長江・漢江",river:[_H(4),_P("0,1 1,1 2,1 2,2 3,2 3,3 4,3 4,4")],ln:"平漢線・粵漢線",rail:[_V(6)],cities:[["武昌",6,5],["漢口",6,3],["宜昌",2,5]]},
+"江西":{w:[40,30,20,10],mb:"e",rn:"贛江・鄱陽湖",river:[_V(5,2,7),_P("5,0 6,0 6,1 5,1")],ln:"浙贛線・南潯線",rail:[_H(3),_V(6,0,3)],cities:[["南昌",6,2],["九江",7,1],["贛州",6,6]]},
+"福建":{w:[20,30,35,15],mb:"w",rn:"閩江",river:[_P("2,2 3,2 4,2 4,3 5,3 6,3 6,4 7,4 8,4")],ln:null,rail:null,cities:[["福州",8,3],["廈門",6,6]]},
+"浙江":{w:[40,30,20,10],mb:"s",rn:"錢塘江",river:[_P("2,5 3,5 4,5 4,4 5,4 6,4 6,3 7,3")],ln:"滬杭甬線・浙贛線",rail:[_P("9,1 8,1 7,1 7,2 7,3 6,3 5,3 4,3 3,4 2,4 1,4 0,4")],cities:[["杭州",7,2],["寧波",8,2],["溫州",7,6]]},
+"江蘇":{w:[65,15,10,10],mb:"n",rn:"長江・淮河",river:[_H(5),_H(2,0,7)],ln:"津浦線・滬寧線",rail:[_V(3),_H(6,4,9)],cities:[["鎮江",6,4],["南京",4,4],["徐州",3,1]]},
+"安徽":{w:[50,25,15,10],mb:"s",rn:"長江・淮河",river:[_P("0,6 1,6 2,6 2,5 3,5 4,5 5,5 6,4 7,4 8,4 9,4"),_H(2)],ln:"津浦線・淮南線",rail:[_V(7),_V(4,2,5)],cities:[["安慶",2,4],["合肥",5,3],["蕪湖",7,5]]},
+"河南":{w:[60,20,10,10],mb:"w",rn:"黃河",river:[_H(2)],ln:"平漢線・隴海線",rail:[_V(5),_H(3)],cities:[["開封",7,3],["鄭州",5,3],["洛陽",3,3]]},
+"山東":{w:[55,25,10,10],mb:"e",rn:"黃河",river:[_P("0,2 1,2 2,2 2,1 3,1 4,1 5,1 6,0 7,0 8,0")],ln:"津浦線・膠濟線",rail:[_V(3),_H(3,3,9)],cities:[["濟南",3,3],["青島",8,4],["煙台",8,1]]},
+"河北":{w:[60,20,10,10],mb:"w",rn:"海河・黃河",river:[_H(3,3,8),_H(7)],ln:"平漢線・津浦線・京奉線",rail:[_V(4),_V(7),_H(2,4,9)],wall:_P("0,1 1,1 2,1 3,1 4,1 5,0 6,0 7,0"),cities:[["保定",4,2],["北平",5,1],["天津",8,2]]},
+"山西":{w:[30,35,15,20],mb:"e",rn:"黃河・汾河",river:[_V(1),_V(5,1,7)],ln:"同蒲線・正太線",rail:[_V(6),_H(3,6,9)],wall:_H(1,2,8),cities:[["太原",6,3],["大同",6,2],["臨汾",6,6]]},
+"陝西":{w:[35,35,15,15],mb:"n",rn:"黃河・渭河",river:[_V(8),_H(4,0,8)],ln:"隴海線",rail:[_H(5,0,8)],wall:_P("2,1 3,1 4,1 5,1 6,1 7,2 8,2"),cities:[["西安",6,5],["寶雞",3,5],["延安",6,2]]},
+"台灣":{w:[30,20,25,25],mb:"e",rn:"濁水溪",river:[_H(4,2,7)],ln:"縱貫線",rail:[_V(2)],cities:[["台北",2,1],["台中",2,3],["高雄",2,6]]}};
 function startBattle(from,to,side){
  if(side=="atk"&&!spend(1))return;closeModal();
  let atkFac=side=="atk"?G.player:G.provs[from].owner, defFac=G.provs[to].owner;
  let atk=provGens(from).filter(g=>g.fac==atkFac&&g.troops>0).sort((a,b)=>b.cmd-a.cmd).slice(0,10);
  let def=provGens(to).filter(g=>g.fac==defFac&&g.troops>0).sort((a,b)=>b.cmd-a.cmd).slice(0,10);
- // 六角戰場 10x8: 各省依地理主題種子生成(AI地形圖逐格對位)
- let base=PROV[to][6],cells=[],R=seeded(to*97+13);
- // v9: 依省地貌比例(山地型山多/平原型平原多),城市鐵路河流依省變化
- const W={mount:[["mount",.30],["hill",.24],["forest",.16],["plain",.20],["water",0]],hill:[["hill",.30],["plain",.28],["forest",.18],["mount",.12]],forest:[["forest",.36],["plain",.26],["hill",.18],["mount",.08]],plain:[["plain",.50],["hill",.14],["forest",.14],["mount",.07]]}[base]||[["plain",.5],["hill",.2],["forest",.15],["mount",.08]];
- for(let y=0;y<8;y++)for(let x=0;x<10;x++){let r=R(),t="plain",acc=0;for(let[tt,w]of W){acc+=w;if(r<acc){t=tt;break}}
+ // 六角戰場 10x8: 依民國時期各省地理逐省制定(地形比例/河流/鐵路/城市省會位置/長城)
+ let geo=PROV_GEO[PROV[to][0]]||{w:[50,20,15,15],rn:"河流",river:[_V(5)],ln:null,rail:null,cities:(CITIES[PROV[to][0]]||[]).map((n,k)=>[n,5,2+k*2])};
+ let cells=[],R=seeded(to*97+13);
+ const biasF=(x,y)=>geo.mb=="w"?(9-x)/9:geo.mb=="e"?x/9:geo.mb=="n"?(7-y)/7:geo.mb=="s"?y/7:.5;
+ for(let y=0;y<8;y++)for(let x=0;x<10;x++){
+  let wts=[["plain",geo.w[0]],["hill",geo.w[1]],["forest",geo.w[2]],["mount",geo.w[3]*(.35+1.7*biasF(x,y))]];
+  let tot=wts.reduce((a,v)=>a+v[1],0),r=R()*tot,t="plain",acc=0;
+  for(let[tt,w]of wts){acc+=w;if(r<acc){t=tt;break}}
   cells.push({x,y,t,city:false,cityName:"",capital:false});}
  const C=(x,y)=>cells[y*10+x];
- // 河流: 自北向南連通路徑(相鄰格必為hex鄰居)
- let rx=3+Math.floor(R()*3);for(let y=0;y<8;y++){C(rx,y).t="water";if(y<7){let opts=hexNeighbors(rx,y).filter(v=>v[1]==y+1&&v[0]>=2&&v[0]<=7);let n=opts[Math.floor(R()*opts.length)];rx=n[0]}}
- // 鐵路: 自西向東路徑,走向依省變化,跨河成橋
- let ry=1+Math.floor(R()*6),railCells=[];let cx=0,cy=ry;
- while(cx<9){railCells.push([cx,cy]);let opts=hexNeighbors(cx,cy).filter(v=>v[0]==cx+1);let n=opts[Math.floor(R()*opts.length)];cx=n[0];cy=n[1]}
- railCells.push([9,cy]);
- railCells.forEach(([x,y])=>{let c=C(x,y);c.t=(c.t=="water"?"bridge":"rail")});
- // 長城: 北方省份生成
- if([7,8,9,10,11,12,13,32,33,34].includes(to)){let wy=R()<.5?1:2;for(let x=2;x<=7;x++){let c=C(x,wy+(x>4?1:0));if(c.t!="water"&&c.t!="rail"&&c.t!="bridge")c.t="wall"}}
- // 城市: 位置依省種子變化(x5-6避開出生列標籤重疊),間距>=3,不在河/鐵路/長城/山地
- let cityNames=CITIES[PROV[to][0]]||[PROV[to][0]+"城",PROV[to][0]+"港"];
- let cand=[];for(let y=0;y<8;y++)for(let x=4;x<=6;x++){let c=C(x,y);if(!["water","rail","bridge","wall","mount"].includes(c.t))cand.push([x,y])}
- const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- let spots=[],need=Math.min(3,cityNames.length);
- for(let trial=0;trial<60&&spots.length<need;trial++){spots=[];for(let sp of shuffle(cand.slice())){if(spots.length>=need)break;if(spots.every(q=>Math.abs(q[0]-sp[0])+Math.abs(q[1]-sp[1])>=3))spots.push(sp)}}
- for(let sp of cand){if(spots.length>=need)break;if(!spots.includes(sp))spots.push(sp)}
- cityNames.slice(0,3).forEach((nm,k)=>{let[sx,sy]=spots[k];let c=C(sx,sy);c.t="city";c.city=true;c.cityName=nm;c.capital=(k==0)});
- // 出生列地形可走
- cells.forEach(c=>{if((c.x<=1||c.x>=8)&&(c.t=="mount"||c.t=="water"||c.t=="wall"))c.t="plain"});
+ // 河流: 依各省實際河流走向(渡河耗7)
+ (geo.river||[]).forEach(path=>path.forEach(([x,y])=>{C(x,y).t="water"}));
+ // 鐵路: 依民國時期各省鐵路線(無鐵路省份不生成),跨河成橋,耗1
+ (geo.rail||[]).forEach(path=>path.forEach(([x,y])=>{let c=C(x,y);c.t=(c.t=="water"?"bridge":"rail")}));
+ // 長城: 依實際分布省份與方位
+ (geo.wall||[]).forEach(([x,y])=>{let c=C(x,y);if(!["water","rail","bridge"].includes(c.t))c.t="wall"});
+ // 重要城市與省會: 依實際相對位置(首位省會★);若壓河流/長城則就近移一格
+ geo.cities.forEach(([nm,sx,sy],k)=>{
+  let spot=null;
+  for(let d=0;d<4&&!spot;d++)for(let yy=Math.max(0,sy-d);yy<=Math.min(7,sy+d)&&!spot;yy++)
+   for(let xx=Math.max(0,sx-d);xx<=Math.min(9,sx+d);xx++){
+    if(Math.abs(xx-sx)+Math.abs(yy-sy)!=d)continue;let c=C(xx,yy);
+    if(!c.city&&!["water","bridge","wall"].includes(c.t)){spot=[xx,yy];break}}
+  if(!spot)spot=[sx,sy];
+  let c=C(spot[0],spot[1]);c.t="city";c.city=true;c.cityName=nm;c.capital=(k==0);});
  // 每省至少3格山地(遼北/浙江等補山地),避開城市/河/鐵路/出生列
  let mounts=cells.filter(c=>c.t=="mount").length;
  if(mounts<3){let pool=cells.filter(c=>c.x>=2&&c.x<=7&&!c.city&&["plain","hill","forest"].includes(c.t));
   for(let c of pool){if(mounts>=3)break;c.t="mount";mounts++}}
  // 城市必可達: 穿山開路(山地改丘陵)
- const bfsReach=()=>{let seen=new Set(["0,0"]),q=[[0,0]];while(q.length){let[x,y]=q.shift();for(let[nx,ny]of hexNeighbors(x,y)){let k=nx+","+ny;if(seen.has(k)||C(nx,ny).t=="mount")continue;seen.add(k);q.push([nx,ny])}}return seen};
+ const bfsReach=()=>{let seen=new Set(),q=[];cells.forEach(c=>{if((c.x==0||c.y==0||c.x==9||c.y==7)&&c.t!="mount"){seen.add(c.x+","+c.y);q.push([c.x,c.y])}});
+  while(q.length){let[x,y]=q.shift();for(let[nx,ny]of hexNeighbors(x,y)){let k=nx+","+ny;if(seen.has(k)||C(nx,ny).t=="mount")continue;seen.add(k);q.push([nx,ny])}}return seen};
  cells.filter(c=>c.city).forEach(city=>{let seen=bfsReach();if(seen.has(city.x+","+city.y))return;
   // Dijkstra穿山成本高,沿路改丘陵
   let dist={},prev={},q=[[0,0,0]];dist["0,0"]=0;
@@ -513,10 +577,40 @@ function startBattle(from,to,side){
   let cur=[city.x,city.y];while(cur){let c=C(cur[0],cur[1]);if(c.t=="mount")c.t="hill";cur=prev[cur[0]+","+cur[1]]}});
  // 消除不可達孤格: 非山地孤格改山地
  let seen2=bfsReach();cells.forEach(c=>{if(c.t!="mount"&&!c.city&&!seen2.has(c.x+","+c.y))c.t="mount"});
- B={from,to,side,atkFac,defFac,cells,units:[],turn:1,sel:null,mode:"move",over:false,hot:(G.humans||[]).includes(atkFac)&&(G.humans||[]).includes(defFac),curSide:"atk"};
- // 出生分散兩列(最多10師全顯示不重疊): 行序錯開
- const spawnPos=cols=>{let pos=[];[0,2,4,6,1,3,5,7].forEach(y=>pos.push([cols[0],y]));[1,3,5,7,0,2,4,6].forEach(y=>pos.push([cols[1],y]));return pos};
- let ap=spawnPos([1,0]),dp=spawnPos([8,9]);
+ // v22 攻方初始位置依進攻省份地理方向: 由來向一側進入戰場(北來在北側/南來南側/東來東側/西來西側,斜向自角落)
+ let dx=PROV[from][1]-PROV[to][1],dy=PROV[from][2]-PROV[to][2]; // y越大越南
+ let ax=Math.abs(dx)>=Math.abs(dy)*1.9?(dx>0?1:-1):0, ay=Math.abs(dy)>=Math.abs(dx)*1.9?(dy>0?1:-1):0;
+ if(!ax&&!ay){ax=dx>0?1:-1;ay=dy>0?1:-1}
+ let dirName=ax&&ay?(ax>0?"東":"西")+(ay<0?"北":"南"):(ay<0?"北":ay>0?"南":ax>0?"東":"西");
+ let capital=cells.find(c=>c.capital)||cells.find(c=>c.city);
+ B={from,to,side,atkFac,defFac,cells,units:[],turn:1,sel:null,mode:"move",over:false,hot:(G.humans||[]).includes(atkFac)&&(G.humans||[]).includes(defFac),curSide:"atk",atkDir:dirName,capitalName:capital?capital.cityName:"",geoRn:geo.rn,geoLn:geo.ln};
+ const passable=c=>!["mount","water","wall"].includes(c.t);
+ const taken=new Set();
+ // 守方集中省會週邊: 依距省會遠近佈防(避開城市格與標籤,優先可走地形)
+ let defCand=cells.filter(c=>!c.city).sort((a,b)=>{
+  let da=Math.abs(a.x-capital.x)+Math.abs(a.y-capital.y),db=Math.abs(b.x-capital.x)+Math.abs(b.y-capital.y);
+  return da-db||(passable(a)?0:1)-(passable(b)?0:1)||Math.abs(a.y-capital.y)-Math.abs(b.y-capital.y)});
+ let dp=[],passNear=defCand.filter(q=>passable(q)&&Math.abs(q.x-capital.x)+Math.abs(q.y-capital.y)<=3).length;
+ for(let c of defCand){if(dp.length>=def.length)break;
+  // 省會週邊集中佈防: 優先可走地形不破壞河流長城,不足時才整平出生格
+  if(!passable(c)&&passNear>=def.length)continue;
+  dp.push([c.x,c.y]);taken.add(c.x+","+c.y)}
+ // 攻方自來向邊緣進入: 距進入邊/角越近越前,沿邊分散錯開
+ let entryDist=c=>{let d=0;if(ax>0)d+=9-c.x;else if(ax<0)d+=c.x;if(ay>0)d+=(7-c.y)*1.15;else if(ay<0)d+=c.y*1.15;return d};
+ let spread=c=>ax&&!ay?Math.abs(c.y-3.5):ay&&!ax?Math.abs(c.x-4.5):0;
+ let atkCand=cells.filter(c=>!c.city&&!taken.has(c.x+","+c.y));
+ // 攻方嚴守來向邊緣兩列/兩行(斜向角落區),地形不可走整平出生格,不散入內側
+ let zoneMax=ax&&ay?3.5:1.16,zoneCells=atkCand.filter(c=>entryDist(c)<=zoneMax);
+ while(zoneCells.length<atk.length&&zoneMax<8){zoneMax+=1.15;zoneCells=atkCand.filter(c=>entryDist(c)<=zoneMax)} // 守方佔據角落時逐步擴大來向區,不散至對側
+ let ap=[],pool=(zoneCells.length>=atk.length?zoneCells:atkCand).slice(),enoughPass=pool.filter(q=>passable(q)).length>=atk.length;
+ while(ap.length<atk.length&&pool.length){ // 同列/同行已佈越多越往後,攻方沿來向邊緣兩列分散
+  let key=c=>entryDist(c)+(ax&&!ay?ap.filter(p=>p[0]==c.x).length*.7:ay&&!ax?ap.filter(p=>p[1]==c.y).length*.7
+   :Math.abs((ax>0?9-c.x:c.x)-(ay>0?(7-c.y)*1.15:c.y*1.15))*.55); // 斜向攻方集中角落,不沿單邊散開
+  pool.sort((a,b)=>key(a)-key(b)||(passable(a)?0:1)-(passable(b)?0:1)||spread(a)-spread(b));
+  let c=pool.shift();if(!passable(c)&&enoughPass)continue;
+  ap.push([c.x,c.y]);taken.add(c.x+","+c.y)}
+ // 出生格地形保證可走(山地改丘陵/河流長城改平原,僅在無可走格時)
+ [...ap,...dp].forEach(([x,y])=>{let c=C(x,y);if(c.t=="mount")c.t="hill";else if(c.t=="water"||c.t=="wall")c.t="plain"});
  atk.forEach((g,i)=>B.units.push({g,side:"atk",x:ap[i][0],y:ap[i][1],mp:14,acted:false,garrison:false}));
  def.forEach((g,i)=>B.units.push({g,side:"def",x:dp[i][0],y:dp[i][1],mp:14,acted:false,garrison:false}));
  $("#battle").classList.remove("hidden");renderBattle();
@@ -533,21 +627,14 @@ function renderBattle(){
    let cls="hex";let reach=B.sel?reachable(B.sel):{};if(B.sel&&!u&&reach[x+","+y]!==undefined&&(x!=B.sel.x||y!=B.sel.y))cls+=" move";if(B.sel&&u&&u.side!=mySide&&hexDist(B.sel,u)<=rangeOf(B.sel))cls+=" atk";
    let img=(window.TERRAIN_IMG||{})[c.t];let held=c.city&&B.units.some(v=>v.side=="atk"&&v.x==x&&v.y==y&&v.g.troops>0);
    return `<div class="${cls}" style="background:${TERRAIN[c.t][3]}${img?`;background-image:url(${img})`:""}" onclick="hexClick(${x},${y})" title="${c.city?c.cityName+(c.capital?"(省會)":""):TERRAIN[c.t][0]}">${u?`<div class="unitbox">${dollSVG(u.g)}<div class="nm" style="background:${faction(u.g.fac).color}">${u.g.name} ${fmt(u.g.troops)}${u.g.troop=="aviation"?"架":""}</div></div>`:""}${c.city?`<div class="citytag ${c.capital?"cap":""} ${held?"held":""}">${c.capital?"★":""}${c.cityName}</div>`:""}</div>`}).join("")}</div>`).join("")}</div>
- <aside id="bside"><div class="bprov">${pv.name}省[${B.to+1}] ${G.month}月${B.turn}日<br><span style="font-size:10px">${G.year}年</span></div>
+ <aside id="bside"><div class="bhead"><div class="bprov">${pv.name}省[${B.to+1}] ${G.year}年${G.month}月${B.turn}日</div>
  <div class="bvs">${faction(B.atkFac).leader} <span class="atkword">攻擊</span> ${faction(B.defFac).leader}</div>
- <table class="bstats">
- <tr><td>${atkU.length}</td><td class="lbl">單位數</td><td class="r">${defU.length}</td></tr>
- <tr><td>${fmt(atkSold)}</td><td class="lbl">士兵數</td><td class="r">${fmt(defSold)}</td></tr>
- <tr><td>${atkAir}架</td><td class="lbl">飛機</td><td class="r">${defAir}架</td></tr>
- <tr><td>${fmt(apv.gold)}</td><td class="lbl">黃金</td><td class="r">${fmt(pv.gold)}</td></tr>
- <tr><td>${fmt(apv.food)}</td><td class="lbl">糧食</td><td class="r">${fmt(pv.food)}</td></tr>
- <tr><td>${fmt(apv.ammo)}</td><td class="lbl">彈藥</td><td class="r">${fmt(pv.ammo)}</td></tr>
- <tr><td>${fmt(apv.fuel)}</td><td class="lbl">燃料</td><td class="r">${fmt(pv.fuel)}</td></tr>
- </table><div class="bdiv"></div>
- <div class="bsel">${B.sel?B.sel.g.name:faction(mySide=="atk"?B.atkFac:B.defFac).leader}</div>
- <div class="bcmds"><button onclick="bCmd('move')">〈1〉移動</button><button onclick="bCmd('garrison')">〈4〉駐軍</button><button onclick="bCmd('attack')">〈2〉攻擊</button><button onclick="bCmd('inspect')">〈5〉查閱</button><button onclick="bCmd('retreat')">〈3〉撤退</button><button onclick="endBattleTurn()">結束回合▶</button></div>
- <div id="binfo">${B.sel?`${B.sel.g.name}（${troopName(B.sel.g)}）${troopsLabel(B.sel.g)} 機動力${B.sel.mp}・${skillLabel(B.sel.g)} — 點空格移動、點敵軍攻擊`:"點我方部隊下令"}</div>
- <div class="blegend">⛰山地不可行走<br>🌊渡河耗7機動力(減半)<br>🛤鐵路耗1移動力加成<br>★省會・城市 ${heldCities}/${totalCities} 已佔</div></aside>`;
+ <div class="bdir">攻方自${B.atkDir||"西"}側進入・守方集結★${B.capitalName||""}週邊</div></div>
+ <div class="bstats2">${(()=>{let fw=n=>n>=10000?(n/10000).toFixed(1)+"萬":fmt(n);return [["單位數",atkU.length,defU.length],["士兵數",fw(atkSold),fw(defSold)],["飛機",atkAir+"架",defAir+"架"],["黃金",fw(apv.gold),fw(pv.gold)],["糧食",fw(apv.food),fw(pv.food)],["彈藥",fw(apv.ammo),fw(pv.ammo)],["燃料",fw(apv.fuel),fw(pv.fuel)]]})().map(r=>`<div class="bcell"><span class="cl">${r[0]}</span><span class="cv"><b>${r[1]}</b>/${r[2]}</span></div>`).join("")}</div>
+ <div class="bmid"><div class="bsel">${B.sel?B.sel.g.name:faction(mySide=="atk"?B.atkFac:B.defFac).leader}</div>
+ <div id="binfo">${B.sel?`${B.sel.g.name}（${troopName(B.sel.g)}）${troopsLabel(B.sel.g)} 機動力${B.sel.mp}・${skillLabel(B.sel.g)} — 點空格移動、點敵軍攻擊`:"點我方部隊下令"}</div></div>
+ <div class="bcmds"><button onclick="bCmd('move')">〈1〉移動</button><button onclick="bCmd('attack')">〈2〉攻擊</button><button onclick="bCmd('retreat')">〈3〉撤退</button><button onclick="bCmd('garrison')">〈4〉駐軍</button><button onclick="bCmd('inspect')">〈5〉查閱</button><button onclick="endBattleTurn()">結束回合▶</button></div>
+ <div class="blegend">🌊${B.geoRn||"河流"}耗7　🛤${B.geoLn?B.geoLn.replace(/線/g,"")+"耗1":"民國時期無鐵路"}　⛰山地禁行　★城市${heldCities}/${totalCities}已佔</div></aside>`;
 }
 window.hexClick=(x,y)=>{
  if(B.over)return;let mySide=B.hot?B.curSide:(B.side=="atk"?"atk":"def");
