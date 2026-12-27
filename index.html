@@ -176,6 +176,42 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 .modal{z-index:60}
 .unitbox .nm{white-space:nowrap;max-width:none;width:max-content;font-size:7px!important;padding:0 2px!important;letter-spacing:-.3px}
 #sfxBtn{flex:0 0 auto;padding:5px 7px}.top .pill{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* v35 檢查修正: 名牌錯行/圖示避邊/頂欄期限/東北標籤/攻擊橫幅 */
+.hex .helm{width:min(clamp(33px,9.8vw,45px),94%);max-width:94%}
+.hex .helm.artillery{width:min(clamp(38px,11vw,50px),100%);max-width:100%;left:auto;transform:none}
+.unitbox:active .helm.artillery{transform:scale(1.12)}
+.unitbox{width:100%;display:flex;flex-direction:column;align-items:center}
+.unitbox .nm{position:relative;z-index:4;padding:0 1px!important;letter-spacing:-.5px}
+#skillBanner{white-space:normal;max-width:94vw;text-align:center;font-size:13px;line-height:1.45;padding:7px 12px}
+.prov{font-size:9.5px;min-width:28px;padding:1px 2px}
+@media(max-width:430px){.top{gap:3px;padding:6px 5px}.top b{font-size:13px}#datePill{font-size:10.5px;padding:2px 6px;letter-spacing:-.5px;flex:0 1 auto}#sfxBtn{padding:5px 6px!important}#endMonth{font-size:11px;padding:5px 6px}}
+@media(max-width:380px){.prov{font-size:9px;min-width:26px;padding:1px 1px}.top b{font-size:12.5px}}
+/* v35 戰鬥地圖橫向滿版+透明資訊浮層+直向提示 */
+#rotateHint{display:none}
+@media(orientation:portrait){#rotateHint{position:absolute;inset:0;z-index:40;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px}#rotateHint.hidden{display:none}.rh-box{background:#f7ecc4;color:#5a1010;border:3px double #8a6d1f;border-radius:14px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px;max-width:320px}.rh-icon{font-size:44px}.rh-box b{font-size:19px}.rh-box span{font-size:13px;line-height:1.6}.rh-box button{background:#a01616;color:#ffd75e;border-color:#d8a83a;padding:11px;font-weight:bold}}
+@media(orientation:landscape){
+#battle{max-width:none;width:100dvw;height:100dvh}
+#hexwrap{position:absolute;inset:0;width:100%;height:100%}
+.hex .helm{width:min(clamp(30px,7.5vh,42px),94%)}
+.hex .helm.artillery{width:min(clamp(36px,9vh,50px),100%)}
+#bside{position:absolute;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(transparent,rgba(242,227,161,.8) 30%);border-top:none;padding:14px 10px 5px;pointer-events:none;gap:2px}
+#bside button{pointer-events:auto}
+#bside .bhead{flex-wrap:nowrap;gap:10px}
+#bside .bstats2{padding:2px 0;background:rgba(255,248,220,.45);border-radius:6px}
+#bside .bcell{font-size:10px;line-height:1.25}
+#bside .bcell .cv b{display:inline}
+#bside .bcell .cd{display:inline;margin-left:5px}
+#bside .bcmds button{padding:6px 0;background:rgba(247,236,196,.88)}
+#bside .blegend{display:none}
+#bside{padding:10px 10px 4px}
+#bside .bhead{position:fixed;top:0;left:0;right:0;padding:4px 10px;background:linear-gradient(rgba(242,227,161,.88),transparent);pointer-events:none;z-index:21}
+#bside .bhead button{pointer-events:auto}
+#bside .bcell .cl{display:inline;margin-right:4px}
+#bside #binfo{display:none}
+#bside .bmid{min-height:0}
+#bside .bcmds button{padding:5px 0}
+#skillBanner{top:10px}
+}
 </style></head><body>
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="sfxBtn" title="戰鬥音效開關" style="padding:6px 9px">🔊</button><button id="endMonth" class="hidden">結束本月▶</button></div>
 
@@ -274,7 +310,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id=="sfxBtn")toggleS
 document.addEventListener("pointerdown",()=>{if(!SFX.muted)sfxCtx()},{once:false});
 
 // 省份: 名,x,y,人口萬,城市,出海口,地形
-const PROV=[["黑龍江",79,10,300,3,0,"plain"],["嫩江",73,17,250,2,0,"plain"],["興安",66,14,80,1,0,"mount"],["松江",85,17,350,3,0,"plain"],["合江",92,12,200,2,0,"forest"],["吉林",84,24,500,4,0,"plain"],["遼北",75,23,400,3,0,"plain"],["安東",84,32,300,2,1,"hill"],["遼寧",74,32,700,5,1,"plain"],["熱河",67,27,350,2,0,"hill"],["察哈爾",60,31,300,2,0,"plain"],["綏遠",52,32,250,2,0,"plain"],["寧夏",46,39,120,1,0,"plain"],["甘肅",37,41,500,3,0,"hill"],["青海",30,48,150,1,0,"mount"],["新疆",14,37,400,3,0,"plain"],["西藏",17,56,200,1,0,"mount"],["西康",37,61,200,1,0,"mount"],["四川",46,59,4000,8,0,"hill"],["雲南",43,75,900,4,0,"mount"],["貴州",52,71,800,3,0,"mount"],["廣西",57,78,1200,4,1,"hill"],["廣東",66,78,2500,7,1,"plain"],["湖南",58,66,2200,6,0,"hill"],["湖北",60,57,2000,6,0,"plain"],["江西",66,64,1500,5,0,"hill"],["福建",72,70,1100,4,1,"mount"],["浙江",76,60,1800,6,1,"plain"],["江蘇",73,51,2800,8,1,"plain"],["安徽",67,55,1800,5,0,"plain"],["河南",61,49,2500,6,0,"plain"],["山東",71,43,2800,7,1,"plain"],["河北",65,37,2200,6,1,"plain"],["山西",57,41,1100,4,0,"mount"],["陝西",51,47,900,4,0,"hill"],["台灣",88,80,500,4,1,"mount"]];
+const PROV=[["黑龍江",78,8,300,3,0,"plain"],["嫩江",71,17,250,2,0,"plain"],["興安",63,12,80,1,0,"mount"],["松江",86,18,350,3,0,"plain"],["合江",92,11,200,2,0,"forest"],["吉林",86,25,500,4,0,"plain"],["遼北",73,24,400,3,0,"plain"],["安東",86,34,300,2,1,"hill"],["遼寧",74,33,700,5,1,"plain"],["熱河",65,28,350,2,0,"hill"],["察哈爾",59,32,300,2,0,"plain"],["綏遠",50,32,250,2,0,"plain"],["寧夏",46,39,120,1,0,"plain"],["甘肅",37,41,500,3,0,"hill"],["青海",30,48,150,1,0,"mount"],["新疆",14,37,400,3,0,"plain"],["西藏",17,56,200,1,0,"mount"],["西康",37,61,200,1,0,"mount"],["四川",46,59,4000,8,0,"hill"],["雲南",43,75,900,4,0,"mount"],["貴州",52,71,800,3,0,"mount"],["廣西",57,78,1200,4,1,"hill"],["廣東",66,78,2500,7,1,"plain"],["湖南",58,66,2200,6,0,"hill"],["湖北",59,58,2000,6,0,"plain"],["江西",66,64,1500,5,0,"hill"],["福建",72,70,1100,4,1,"mount"],["浙江",76,60,1800,6,1,"plain"],["江蘇",74,50,2800,8,1,"plain"],["安徽",68,54,1800,5,0,"plain"],["河南",61,49,2500,6,0,"plain"],["山東",71,43,2800,7,1,"plain"],["河北",65,37,2200,6,1,"plain"],["山西",57,41,1100,4,0,"mount"],["陝西",51,47,900,4,0,"hill"],["台灣",88,80,500,4,1,"mount"]];
 const FACTIONS=[
 {id:"nra",leader:"蔣中正",name:"國民革命軍",color:"#1c6fb8",home:"廣東",provs:["廣東","廣西"]},
 {id:"feng",leader:"張作霖",name:"奉系",color:"#8a2be2",home:"遼寧",provs:["遼寧","吉林","黑龍江","熱河","安東","遼北","松江","合江","嫩江","興安","河北","山東"]},
@@ -509,7 +545,7 @@ function newGame(act,facId){if(act>0){facId="nra";SETUP.humans=null}
 function cmdLimit(){return clamp(3+Math.floor(G.provs.filter(p=>p.owner==G.player).length/3),3,12)}
 function show(id){["scrTitle","scrLeader","scrGame"].forEach(s=>$("#"+s).classList.toggle("hidden",s!=id))}
 function renderAll(){
- $("#datePill").textContent=`民國${G.year-1911}年${G.month}月・${actDeadline().label}剩${Math.max(0,monthsLeft())}月`;$("#datePill").title=faction(G.player).name+"・期限"+actDeadline().y+"年"+actDeadline().m+"月"+actDeadline().label;
+ $("#datePill").textContent=`民國${G.year-1911}年${G.month}月・${({"七七事變":"七七","珍珠港事件":"珍珠港","日本投降":"投降"})[actDeadline().label]||actDeadline().label}剩${Math.max(0,monthsLeft())}月`;$("#datePill").title=faction(G.player).name+"・期限"+actDeadline().y+"年"+actDeadline().m+"月"+actDeadline().label;
  $("#cmdPill").textContent=`指令數 ${G.cmds}`;
  let map=$("#map");if(window.CHINA_MAP)map.style.backgroundImage=`url(${window.CHINA_MAP})`;map.innerHTML="";
  G.provs.forEach((p,i)=>{let b=document.createElement("button");b.className="prov"+(i==selProv?" sel":"");b.style.left=PROV[i][1]+"%";b.style.top=PROV[i][2]+"%";b.style.background=faction(p.owner).color;
@@ -764,11 +800,11 @@ function renderBattle(){
  let atkSold=atkU.filter(u=>u.g.troop!="aviation").reduce((a,u)=>a+u.g.troops,0),defSold=defU.filter(u=>u.g.troop!="aviation").reduce((a,u)=>a+u.g.troops,0);
  let atkAir=atkU.filter(u=>u.g.troop=="aviation").reduce((a,u)=>a+u.g.troops,0),defAir=defU.filter(u=>u.g.troop=="aviation").reduce((a,u)=>a+u.g.troops,0);
  let apv=G.provs[B.from]||pv;let heldCities=B.cells.filter(c=>c.city&&B.units.some(v=>v.side=="atk"&&v.x==c.x&&v.y==c.y&&v.g.troops>0)).length,totalCities=B.cells.filter(c=>c.city).length;
- el.innerHTML=`<div id="skillSlot">${B.banner?`<div id="skillBanner">${B.banner}</div>`:""}</div><div id="hexwrap">${Array.from({length:8},(_,y)=>`<div class="hexrow" style="margin-left:0">${Array.from({length:10},(_,x)=>{
+ el.innerHTML=`<div id="rotateHint" class="${B.rotateDismissed?"hidden":""}"><div class="rh-box"><div class="rh-icon">📱↻</div><b>戰鬥地圖請將手機轉成橫向</b><span>橫向滿版作戰，資訊透明浮層不擋畫面。若沒有跟著轉，請關閉手機「直向鎖定」。</span><button onclick="dismissRotate()">仍要直向遊玩</button></div></div><div id="skillSlot">${B.banner?`<div id="skillBanner">${B.banner}</div>`:""}</div><div id="hexwrap">${Array.from({length:8},(_,y)=>`<div class="hexrow" style="margin-left:0">${Array.from({length:10},(_,x)=>{
    let c=B.cells[y*10+x],u=B.units.find(u=>u.x==x&&u.y==y&&u.g.troops>0);
    let cls="hex";let reach=B.sel?reachable(B.sel):{};if(B.sel&&!u&&reach[x+","+y]!==undefined&&(x!=B.sel.x||y!=B.sel.y))cls+=" move";if(B.sel&&u&&u.side!=mySide&&hexDist(B.sel,u)<=rangeOf(B.sel))cls+=" atk";
    let img=(window.TERRAIN_IMG||{})[c.t];let held=c.city&&B.units.some(v=>v.side=="atk"&&v.x==x&&v.y==y&&v.g.troops>0);
-   return `<div class="${cls}" style="background:${TERRAIN[c.t][3]}${img?`;background-image:url(${img})`:""}" onclick="hexClick(${x},${y})" title="${c.city?c.cityName+(c.capital?"(省會)":""):TERRAIN[c.t][0]}">${u?`<div class="unitbox" onclick="unitClick(event,${x},${y})" title="點圖示看${u.g.name}資訊">${helmetSVG(u.g,u.side)}<div class="nm" style="background:${u.side=="atk"?"#a01616":"#175c22"};transform:translateX(${x>=9?-11:x==8?-4:x==0?11:x==1?4:0}px)">${u.g.name} ${u.g.troop=="aviation"?u.g.troops+"架":Math.round(u.g.troops/100)}</div></div>`:""}${c.city?`<div class="citytag ${c.capital?"cap":""} ${held?"held":""}" style="transform:translateX(calc(-50% + ${x>=9?-10:x==0?10:0}px))">${c.capital?"★":""}${c.cityName}</div>`:""}</div>`}).join("")}</div>`).join("")}</div>
+   return `<div class="${cls}" style="background:${TERRAIN[c.t][3]}${img?`;background-image:url(${img})`:""}" onclick="hexClick(${x},${y})" title="${c.city?c.cityName+(c.capital?"(省會)":""):TERRAIN[c.t][0]}">${u?`<div class="unitbox" onclick="unitClick(event,${x},${y})" title="點圖示看${u.g.name}資訊">${helmetSVG(u.g,u.side)}<div class="nm" style="background:${u.side=="atk"?"#a01616":"#175c22"};${u.g.name.length>3?"font-size:6px!important;":""}transform:translate(${x>=9?-5:x==8?-2:x==0?5:x==1?2:0}px,${(x+y)%2?11:0}px)">${u.g.name} ${u.g.troop=="aviation"?u.g.troops+"架":Math.round(u.g.troops/100)}</div></div>`:""}${c.city?`<div class="citytag ${c.capital?"cap":""} ${held?"held":""}" style="transform:translateX(calc(-50% + ${x>=9?-10:x==0?10:0}px))">${c.capital?"★":""}${c.cityName}</div>`:""}</div>`}).join("")}</div>`).join("")}</div>
  <aside id="bside"><div class="bhead"><div class="bprov">${pv.name}省[${B.to+1}] ${G.year}年${G.month}月${B.turn}日</div>
  <div class="bvs">${faction(B.atkFac).leader} <span class="atkword">攻擊</span> ${faction(B.defFac).leader}</div>
  <div class="bdir">攻方自${B.atkDir||"西北"}角進入・守方集結★${B.capitalName||""}週邊 <button class="sfxToggle" onclick="toggleSfx()" style="padding:2px 7px;font-size:11px">${SFX.muted?"🔇音效關":"🔊音效開"}</button></div></div>
@@ -815,10 +851,11 @@ function attack(a,d){
  a.g.exp+=4;d.g.exp+=2;
  playSfx(sfxKindOf(a.g,mode));setTimeout(()=>playSfx(d.g.troops<=0?"wipe":"hit"),mode=="bomb"?780:mode=="shell"||a.g.troop=="armored"?480:320);
  if(counter>0)setTimeout(()=>playSfx("rifle"),650);
- let sk=skillOf(a.g);B.banner=`⚔️ ${a.g.name}【${sk.name}】發動！`;setTimeout(()=>{if(B){B.banner="";renderBattle()}},1800);
- alert(`${a.g.name}【${sk.name}】${{normal:"攻擊",melee:"肉搏",charge:"騎兵突擊",shell:"炮擊",bomb:"轟炸"}[mode]} ${d.g.name}，敵損${fmt(dmg)}${troopUnit(d.g)}${counter?"，我損"+fmt(counter)+troopUnit(a.g):""}${d.g.troops<=0?"，敵部隊潰滅！":""}`);
+ let sk=skillOf(a.g);let result=`⚔️ ${a.g.name}【${sk.name}】${{normal:"攻擊",melee:"肉搏",charge:"騎兵突擊",shell:"炮擊",bomb:"轟炸"}[mode]} ${d.g.name}，敵損${fmt(dmg)}${troopUnit(d.g)}${counter?"，我損"+fmt(counter)+troopUnit(a.g):""}${d.g.troops<=0?"，敵部隊潰滅！":""}`;
+ B.banner=result;log(result);setTimeout(()=>{if(B&&B.banner==result){B.banner="";renderBattle()}},2800);
  renderBattle();checkBattleEnd();
 }
+window.dismissRotate=()=>{if(B){B.rotateDismissed=true;renderBattle()}};
 window.bCmd=t=>{
  if(t=="move"||t=="attack"){if(!B.sel)return alert("先點選我方部隊");B.banner=t=="move"?"〈1〉移動：點高亮空格":"〈2〉攻擊：點射程內敵軍";renderBattle();setTimeout(()=>{if(B){B.banner="";renderBattle()}},1600);return}
  if(t=="inspect"){modal(`<h3>戰場查閱</h3>`+genTable(B.units.filter(u=>u.g.troops>0).map(u=>u.g)));return}
@@ -839,7 +876,7 @@ window.endBattleTurn=()=>{if(!B||B.over)return;
    u.mp=14;let reach=reachable(u);let best=null,bd=1e9;
    Object.keys(reach).forEach(k=>{let[px,py]=k.split(",").map(Number);let d=hexDist({x:px,y:py},t);if(d<bd||(d==bd&&best&&reach[k]<reach[best])){bd=d;best=k}});
    if(best){let[px,py]=best.split(",").map(Number);u.x=px;u.y=py}}
-  if(hexDist(u,t)<=rangeOf(u)){let dmg=damage(u,t,"normal");t.g.troops=Math.max(0,t.g.troops-dmg);playSfx(sfxKindOf(u.g));if(t.g.troops<=0)setTimeout(()=>playSfx("wipe"),350)}
+  if(hexDist(u,t)<=rangeOf(u)){let dmg=damage(u,t,"normal");t.g.troops=Math.max(0,t.g.troops-dmg);log(`⚔️ ${u.g.name} 攻擊 ${t.g.name}，損${fmt(dmg)}${troopUnit(t.g)}${t.g.troops<=0?"，部隊潰滅！":""}`);playSfx(sfxKindOf(u.g));if(t.g.troops<=0)setTimeout(()=>playSfx("wipe"),350)}
  });
  B.turn++;B.units.forEach(u=>{u.mp=14+(u.garrison?4:0);u.acted=false});B.sel=null;
  // 物資消耗
