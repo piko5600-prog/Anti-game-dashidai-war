@@ -173,8 +173,9 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 .unitbox:active .helm{transform:scale(1.12)}
 .modal{z-index:60}
 .unitbox .nm{white-space:nowrap;max-width:none;width:max-content}
+#sfxBtn{flex:0 0 auto;padding:5px 7px}.top .pill{min-width:0;overflow:hidden;text-overflow:ellipsis}
 </style></head><body>
-<div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="endMonth" class="hidden">結束本月▶</button></div>
+<div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="sfxBtn" title="戰鬥音效開關" style="padding:6px 9px">🔊</button><button id="endMonth" class="hidden">結束本月▶</button></div>
 
 <section id="scrTitle" class="screen"><h1>大時代的故事</h1><div class="sub">戰棋版・民國軍閥爭霸（1992 漢堂原作重製）</div>
 <button class="act" data-act="0">第一幕・北伐時期<small>1926年6月整軍・7月誓師北伐 — 10勢力任選，1937年7月七七事變前統一全國，逾期未統一以失敗論</small></button>
@@ -197,6 +198,79 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
 const fmt=n=>Math.round(n).toLocaleString();
+// ===== v30 戰鬥攻擊音效: Web Audio即時合成(離線可用,無外部音檔) =====
+let SFX={ctx:null,muted:(()=>{try{return localStorage.getItem("dashidaiWarSfxMuted")=="1"}catch(e){return false}})(),log:[],last:{}};
+window.__sfxLog=SFX.log;
+function sfxCtx(){if(SFX.muted)return null;try{
+ if(!SFX.ctx)SFX.ctx=new (window.AudioContext||window.webkitAudioContext)();
+ if(SFX.ctx.state=="suspended")SFX.ctx.resume();
+ return SFX.ctx}catch(e){return null}}
+function sfxNoiseBuf(ctx){if(SFX._nb)return SFX._nb;let b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SFX._nb=b;return b}
+function sfxTone(f0,f1,dur,type,vol,delay){let ctx=sfxCtx();if(!ctx)return;let t=ctx.currentTime+(delay||0);
+ let o=ctx.createOscillator(),g=ctx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f0,t);
+ if(f1&&f1!=f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+ g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+.02)}
+function sfxNoise(dur,vol,freq,type,delay,q){let ctx=sfxCtx();if(!ctx)return;let t=ctx.currentTime+(delay||0);
+ let src=ctx.createBufferSource();src.buffer=sfxNoiseBuf(ctx);src.loop=true;
+ let fl=ctx.createBiquadFilter();fl.type=type||"lowpass";fl.frequency.value=freq||1000;fl.Q.value=q||.7;
+ let g=ctx.createGain();g.gain.setValueAtTime(vol||.3,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ src.connect(fl).connect(g).connect(ctx.destination);src.start(t);src.stop(t+dur+.02)}
+function playSfx(kind){ // 依兵種/事件合成: rifle步槍 shell火炮 charge騎兵 armor裝甲 bomb航空 melee肉搏 hit命中 wipe潰滅 city佔城 capture俘虜 execute槍斃 recruit登用 release釋放 victory defeat drum
+ SFX.log.push(kind);if(SFX.muted)return;
+ let now=performance.now();if(SFX.last[kind]&&now-SFX.last[kind]<80)return;SFX.last[kind]=now;
+ if(!sfxCtx())return;
+ switch(kind){
+  case "rifle": // 步兵/精銳: 連續步槍射擊
+   for(let i=0;i<5;i++){sfxNoise(.09,.32,3200,"highpass",i*.11);sfxTone(180,60,.08,"triangle",.18,i*.11)}break;
+  case "melee": // 肉搏: 刀槍碰撞
+   for(let i=0;i<3;i++){sfxTone(2400-i*300,900,.12,"square",.07,i*.14);sfxNoise(.06,.15,5000,"bandpass",i*.14,4)}break;
+  case "charge": // 騎兵衝鋒: 馬蹄疾馳+軍號
+   for(let i=0;i<10;i++)sfxNoise(.05,.2,500,"lowpass",i*.09);
+   sfxTone(392,392,.18,"sawtooth",.09,.1);sfxTone(523,523,.18,"sawtooth",.09,.3);sfxTone(659,659,.34,"sawtooth",.11,.5);
+   sfxNoise(.3,.22,2600,"highpass",.55);break;
+  case "shell": // 砲兵: 發射轟鳴+落彈爆炸
+   sfxNoise(.45,.55,220,"lowpass",0);sfxTone(90,38,.45,"sine",.5,0);
+   sfxNoise(.7,.5,160,"lowpass",.5);sfxTone(70,30,.7,"sine",.55,.5);sfxNoise(.25,.18,2400,"highpass",.5);break;
+  case "armor": // 裝甲兵: 引擎隆隆+戰車炮
+   sfxTone(55,75,.8,"sawtooth",.16,0);sfxNoise(.8,.14,300,"lowpass",0);
+   sfxNoise(.4,.5,260,"lowpass",.35);sfxTone(100,40,.4,"sine",.5,.35);
+   sfxNoise(.5,.4,180,"lowpass",.85);break;
+  case "bomb": // 航空轟炸: 俯衝呼嘯+爆炸
+   sfxTone(1400,320,.75,"sine",.14,0);sfxNoise(.75,.1,1800,"bandpass",0,2);
+   sfxNoise(.9,.6,140,"lowpass",.78);sfxTone(65,26,.9,"sine",.6,.78);sfxNoise(.3,.2,2000,"highpass",.78);break;
+  case "hit":sfxNoise(.18,.3,900,"lowpass",0);sfxTone(160,70,.18,"triangle",.25,0);break;
+  case "wipe": // 部隊潰滅: 大爆炸+崩落
+   sfxNoise(1,.6,150,"lowpass",0);sfxTone(80,28,1,"sine",.6,0);
+   for(let i=0;i<4;i++)sfxNoise(.12,.2,1400,"bandpass",.25+i*.16,3);break;
+  case "city": // 佔領城市: 凱旋號角
+   [523,659,784,1047].forEach((f,i)=>sfxTone(f,f,.32,"sawtooth",.1,i*.16));break;
+  case "capture": // 俘虜: 鎖鏈聲+低沉鼓
+   for(let i=0;i<3;i++)sfxTone(3200-i*500,1800,.09,"square",.06,i*.13);
+   sfxTone(98,60,.4,"sine",.35,.1);break;
+  case "execute":sfxNoise(.14,.5,3000,"highpass",0);sfxTone(200,50,.16,"triangle",.4,0);break;
+  case "recruit":[440,554,659].forEach((f,i)=>sfxTone(f,f,.25,"triangle",.14,i*.14));break;
+  case "release":[659,554,440].forEach((f,i)=>sfxTone(f,f,.25,"triangle",.12,i*.14));break;
+  case "victory":[392,523,659,784,1047].forEach((f,i)=>sfxTone(f,f,.4,"sawtooth",.1,i*.18));
+   sfxNoise(.5,.12,3000,"highpass",.9);break;
+  case "defeat":[330,262,196].forEach((f,i)=>sfxTone(f,f*.94,.45,"triangle",.16,i*.28));break;
+  case "drum":sfxTone(120,55,.3,"sine",.45,0);sfxNoise(.15,.2,700,"lowpass",0);
+   sfxTone(120,55,.3,"sine",.45,.35);break;
+ }}
+window.playSfx=playSfx;
+function sfxKindOf(g,mode){if(mode=="bomb"||g.troop=="aviation")return "bomb";
+ if(mode=="shell"||g.troop=="artillery")return "shell";
+ if(g.troop=="armored")return "armor";
+ if(mode=="charge"||g.troop=="cavalry")return "charge";
+ if(mode=="melee")return "melee";return "rifle"}
+function sfxBtnLabel(){let b=$("#sfxBtn");if(b)b.textContent=SFX.muted?"🔇":"🔊";
+ document.querySelectorAll(".sfxToggle").forEach(x=>x.textContent=SFX.muted?"🔇音效關":"🔊音效開")}
+window.toggleSfx=()=>{SFX.muted=!SFX.muted;try{localStorage.setItem("dashidaiWarSfxMuted",SFX.muted?"1":"0")}catch(e){}
+ sfxBtnLabel();if(!SFX.muted)playSfx("drum")};
+document.addEventListener("click",e=>{if(e.target&&e.target.id=="sfxBtn")toggleSfx()});sfxBtnLabel();
+document.addEventListener("pointerdown",()=>{if(!SFX.muted)sfxCtx()},{once:false});
+
 // 省份: 名,x,y,人口萬,城市,出海口,地形
 const PROV=[["黑龍江",79,10,300,3,0,"plain"],["嫩江",73,17,250,2,0,"plain"],["興安",66,14,80,1,0,"mount"],["松江",85,17,350,3,0,"plain"],["合江",92,12,200,2,0,"forest"],["吉林",84,24,500,4,0,"plain"],["遼北",75,23,400,3,0,"plain"],["安東",84,32,300,2,1,"hill"],["遼寧",74,32,700,5,1,"plain"],["熱河",67,27,350,2,0,"hill"],["察哈爾",60,31,300,2,0,"plain"],["綏遠",52,32,250,2,0,"plain"],["寧夏",46,39,120,1,0,"plain"],["甘肅",37,41,500,3,0,"hill"],["青海",30,48,150,1,0,"mount"],["新疆",14,37,400,3,0,"plain"],["西藏",17,56,200,1,0,"mount"],["西康",37,61,200,1,0,"mount"],["四川",46,59,4000,8,0,"hill"],["雲南",43,75,900,4,0,"mount"],["貴州",52,71,800,3,0,"mount"],["廣西",57,78,1200,4,1,"hill"],["廣東",66,78,2500,7,1,"plain"],["湖南",58,66,2200,6,0,"hill"],["湖北",60,57,2000,6,0,"plain"],["江西",66,64,1500,5,0,"hill"],["福建",72,70,1100,4,1,"mount"],["浙江",76,60,1800,6,1,"plain"],["江蘇",73,51,2800,8,1,"plain"],["安徽",67,55,1800,5,0,"plain"],["河南",61,49,2500,6,0,"plain"],["山東",71,43,2800,7,1,"plain"],["河北",65,37,2200,6,1,"plain"],["山西",57,41,1100,4,0,"mount"],["陝西",51,47,900,4,0,"hill"],["台灣",88,80,500,4,1,"mount"]];
 const FACTIONS=[
@@ -493,7 +567,7 @@ function doCmd(c){
 }
 window.closeModal=closeModal;
 window.moveGen=id=>{let nb=neighbors(selProv);modal(`<h3>調動至</h3>`+nb.map(i=>`<div class="row"><div class="grow">${G.provs[i].name}（${faction(G.provs[i].owner).name}）</div><button onclick="doMove(${id},${i})">前往</button></div>`).join(""))};
-window.doMove=(id,i)=>{if(!spend(1))return;let g=G.gens.find(x=>x.id==id);g.prov=i;if(G.provs[i].owner!=G.player&&g.fac==G.player){/* 進入敵省視為佔領空城 */if(!provGens(i).some(x=>x.fac!=G.player)){G.provs[i].owner=G.player;log(`佔領${G.provs[i].name}省！`)}}closeModal();log(`${g.name}調動至${G.provs[i].name}。`);renderAll()};
+window.doMove=(id,i)=>{if(!spend(1))return;let g=G.gens.find(x=>x.id==id);g.prov=i;if(G.provs[i].owner!=G.player&&g.fac==G.player){/* 進入敵省視為佔領空城 */if(!provGens(i).some(x=>x.fac!=G.player)){G.provs[i].owner=G.player;playSfx("city");log(`佔領${G.provs[i].name}省！`)}}closeModal();log(`${g.name}調動至${G.provs[i].name}。`);renderAll()};
 window.supply=i=>{if(!spend(1))return;let p=G.provs[selProv],q=G.provs[i];["gold","food","ammo"].forEach(k=>{let v=Math.floor(p[k]/4);p[k]-=v;q[k]+=v});closeModal();log(`運補至${q.name}完成。`);renderAll()};
 window.recruit=id=>{let g=G.gens.find(x=>x.id==id),p=G.provs[selProv],cap=troopCap(g),need=cap-g.troops;if(need<=0)return alert("已滿員（帶兵量上限"+fmt(cap)+troopUnit(g)+"）");
  let cost=Math.ceil(need*(g.troop=="aviation"?250:g.troop=="armored"?1.5:g.troop=="artillery"?.8:g.troop=="guard"?.25:.15));
@@ -584,7 +658,7 @@ const PROV_GEO={
 "山西":{w:[30,35,15,20],mb:"e",rn:"黃河・汾河",river:[_V(1),_V(5,1,7)],ln:"同蒲線・正太線",rail:[_V(6),_H(3,6,9)],wall:_H(1,2,8),cities:[["太原",6,3],["大同",6,2],["臨汾",6,6]]},
 "陝西":{w:[35,35,15,15],mb:"n",rn:"黃河・渭河",river:[_V(8),_H(4,0,8)],ln:"隴海線",rail:[_H(5,0,8)],wall:_P("2,1 3,1 4,1 5,1 6,1 7,2 8,2"),cities:[["西安",6,5],["寶雞",3,5],["延安",6,2]]},
 "台灣":{w:[30,20,25,25],mb:"e",rn:"濁水溪",river:[_H(4,2,7)],ln:"縱貫線",rail:[_V(2)],cities:[["台北",2,1],["台中",2,3],["高雄",2,6]]}};
-function startBattle(from,to,side){
+function startBattle(from,to,side){playSfx("drum");
  if(side=="atk"&&!spend(1))return;closeModal();
  let atkFac=side=="atk"?G.player:G.provs[from].owner, defFac=G.provs[to].owner;
  let atk=provGens(from).filter(g=>g.fac==atkFac&&g.troops>0).sort((a,b)=>b.cmd-a.cmd).slice(0,10);
@@ -682,7 +756,7 @@ function renderBattle(){
    return `<div class="${cls}" style="background:${TERRAIN[c.t][3]}${img?`;background-image:url(${img})`:""}" onclick="hexClick(${x},${y})" title="${c.city?c.cityName+(c.capital?"(省會)":""):TERRAIN[c.t][0]}">${u?`<div class="unitbox" onclick="unitClick(event,${x},${y})" title="點圖示看${u.g.name}資訊">${helmetSVG(u.g,u.side)}<div class="nm" style="background:${u.side=="atk"?"#a01616":"#175c22"};transform:translateX(${x>=9?-11:x==8?-4:x==0?11:x==1?4:0}px)">${u.g.name} ${u.g.troop=="aviation"?u.g.troops+"架":Math.round(u.g.troops/100)}</div></div>`:""}${c.city?`<div class="citytag ${c.capital?"cap":""} ${held?"held":""}" style="transform:translateX(calc(-50% + ${x>=9?-10:x==0?10:0}px))">${c.capital?"★":""}${c.cityName}</div>`:""}</div>`}).join("")}</div>`).join("")}</div>
  <aside id="bside"><div class="bhead"><div class="bprov">${pv.name}省[${B.to+1}] ${G.year}年${G.month}月${B.turn}日</div>
  <div class="bvs">${faction(B.atkFac).leader} <span class="atkword">攻擊</span> ${faction(B.defFac).leader}</div>
- <div class="bdir">攻方自${B.atkDir||"西北"}角進入・守方集結★${B.capitalName||""}週邊</div></div>
+ <div class="bdir">攻方自${B.atkDir||"西北"}角進入・守方集結★${B.capitalName||""}週邊 <button class="sfxToggle" onclick="toggleSfx()" style="padding:2px 7px;font-size:11px">${SFX.muted?"🔇音效關":"🔊音效開"}</button></div></div>
  <div class="bstats2">${(()=>{let fw=n=>n>=10000?(n/10000).toFixed(1)+"萬":fmt(n);return [["單位數",atkU.length,defU.length],["士兵數",fw(atkSold),fw(defSold)],["飛機",atkAir+"架",defAir+"架"],["黃金",fw(apv.gold),fw(pv.gold)],["糧食",fw(apv.food),fw(pv.food)],["彈藥",fw(apv.ammo),fw(pv.ammo)],["燃料",fw(apv.fuel),fw(pv.fuel)]]})().map(r=>`<div class="bcell"><span class="cl">${r[0]}</span><span class="cv"><b>攻 ${r[1]}</b><span class="cd">守 ${r[2]}</span></span></div>`).join("")}</div>
  <div class="bmid"><div class="bsel">${B.sel?B.sel.g.name:faction(mySide=="atk"?B.atkFac:B.defFac).leader}</div>
  <div id="binfo">${B.sel?`${B.sel.g.name}（${troopName(B.sel.g)}）${troopsLabel(B.sel.g)} 機動力${B.sel.mp}・${skillLabel(B.sel.g)} — 點空格移動、點敵軍攻擊`:"點我方部隊下令・點任一鋼盔/火炮/雙翼機圖示看將領資訊"}</div></div>
@@ -700,7 +774,7 @@ window.hexClick=(x,y)=>{
  let reach=reachable(B.sel),cost=reach[x+","+y];
  if(cost===undefined)return alert("機動力不足或路徑被阻擋（山地不可行走、渡河耗7、鐵路耗1）");
  B.sel.mp-=cost;B.sel.x=x;B.sel.y=y;B.sel.garrison=false;
- if(c.city)B.banner=`🏯 佔領${c.cityName}${c.capital?"（省會）":""}！`;
+ if(c.city){B.banner=`🏯 佔領${c.cityName}${c.capital?"（省會）":""}！`;playSfx("city")}
  renderBattle();checkBattleEnd();
 };
 function damage(a,d,mode){
@@ -724,6 +798,8 @@ function attack(a,d){
  let counter=a.g.troop!="aviation"&&d.g.troops>0&&hexDist(a,d)<=1?Math.round(damage(d,a,"normal")*.55):0;
  a.g.troops=Math.max(0,a.g.troops-counter);
  a.g.exp+=4;d.g.exp+=2;
+ playSfx(sfxKindOf(a.g,mode));setTimeout(()=>playSfx(d.g.troops<=0?"wipe":"hit"),mode=="bomb"?780:mode=="shell"||a.g.troop=="armored"?480:320);
+ if(counter>0)setTimeout(()=>playSfx("rifle"),650);
  let sk=skillOf(a.g);B.banner=`⚔️ ${a.g.name}【${sk.name}】發動！`;setTimeout(()=>{if(B){B.banner="";renderBattle()}},1800);
  alert(`${a.g.name}【${sk.name}】${{normal:"攻擊",melee:"肉搏",charge:"騎兵突擊",shell:"炮擊",bomb:"轟炸"}[mode]} ${d.g.name}，敵損${fmt(dmg)}${troopUnit(d.g)}${counter?"，我損"+fmt(counter)+troopUnit(a.g):""}${d.g.troops<=0?"，敵部隊潰滅！":""}`);
  renderBattle();checkBattleEnd();
@@ -748,7 +824,7 @@ window.endBattleTurn=()=>{if(!B||B.over)return;
    u.mp=14;let reach=reachable(u);let best=null,bd=1e9;
    Object.keys(reach).forEach(k=>{let[px,py]=k.split(",").map(Number);let d=hexDist({x:px,y:py},t);if(d<bd||(d==bd&&best&&reach[k]<reach[best])){bd=d;best=k}});
    if(best){let[px,py]=best.split(",").map(Number);u.x=px;u.y=py}}
-  if(hexDist(u,t)<=rangeOf(u)){let dmg=damage(u,t,"normal");t.g.troops=Math.max(0,t.g.troops-dmg)}
+  if(hexDist(u,t)<=rangeOf(u)){let dmg=damage(u,t,"normal");t.g.troops=Math.max(0,t.g.troops-dmg);playSfx(sfxKindOf(u.g));if(t.g.troops<=0)setTimeout(()=>playSfx("wipe"),350)}
  });
  B.turn++;B.units.forEach(u=>{u.mp=14+(u.garrison?4:0);u.acted=false});B.sel=null;
  // 物資消耗
@@ -776,13 +852,13 @@ function processCaptures(){
 window.captureDecide=how=>{
  let g=captureQueue.shift();if(!g)return;
  if(G.act>0)how="execute"; // 抗戰只能槍斃,強制
- if(how=="execute"){g.alive=false;g.troops=0;log(`🔫 俘虜將領 ${g.name} 已槍斃。`)}
- else if(how=="recruit"){let oldFac=g.fac;g.fac=captureWinner;g.loyalty=ri(55,70);g.prov=captureProv;g.troops=Math.max(g.troops,Math.round(troopCap(g)*.3));g.morale=clamp(g.morale-5,0,100);log(`🤝 登用俘虜將領 ${g.name}（原${faction(oldFac).name}），忠誠${g.loyalty}。`)}
- else{let oldFac=g.fac;retreatGen(g,oldFac,captureProv);g.loyalty=clamp(g.loyalty+5,0,100);log(`🕊️ 釋放俘虜將領 ${g.name}，已回${faction(oldFac).name}。`)}
+ if(how=="execute"){playSfx("execute");g.alive=false;g.troops=0;log(`🔫 俘虜將領 ${g.name} 已槍斃。`)}
+ else if(how=="recruit"){playSfx("recruit");let oldFac=g.fac;g.fac=captureWinner;g.loyalty=ri(55,70);g.prov=captureProv;g.troops=Math.max(g.troops,Math.round(troopCap(g)*.3));g.morale=clamp(g.morale-5,0,100);log(`🤝 登用俘虜將領 ${g.name}（原${faction(oldFac).name}），忠誠${g.loyalty}。`)}
+ else{playSfx("release");let oldFac=g.fac;retreatGen(g,oldFac,captureProv);g.loyalty=clamp(g.loyalty+5,0,100);log(`🕊️ 釋放俘虜將領 ${g.name}，已回${faction(oldFac).name}。`)}
  closeModal();processCaptures();
 };
 function endBattle(atkWin,retreat){
- if(B.over)return;B.over=true;$("#battle").classList.add("hidden");
+ if(B.over)return;B.over=true;$("#battle").classList.add("hidden");playSfx(atkWin?"victory":"defeat");
  let to=G.provs[B.to],winnerFac=atkWin?B.atkFac:B.defFac,loserFac=atkWin?B.defFac:B.atkFac,loserSide=atkWin?"def":"atk";
  if(atkWin){to.owner=B.atkFac;to.loyal=clamp(to.loyal-8,0,100);
   B.units.filter(u=>u.side=="atk"&&u.g.troops>0).forEach(u=>u.g.prov=B.to);
@@ -802,7 +878,7 @@ function endBattle(atkWin,retreat){
  }
  let humanWinner=(G.humans||[G.player]).includes(winnerFac);
  B=null;
- if(captured.length&&humanWinner){captureQueue=captured;captureWinner=winnerFac;captureProv=to.i;renderAll();processCaptures();return}
+ if(captured.length&&humanWinner){playSfx("capture");captureQueue=captured;captureWinner=winnerFac;captureProv=to.i;renderAll();processCaptures();return}
  // AI勝方自動處置: 北伐半數登用其餘釋放撤退, 抗戰直接槍斃
  captured.forEach(g=>{
   if(G.act>0){g.alive=false;g.troops=0;log(`🔫 ${faction(winnerFac).name}俘虜日軍將領 ${g.name}，直接槍斃。`)}
@@ -979,7 +1055,7 @@ window.dexDetail=id=>{let g=dexPool().find(x=>x.id==id);if(!g)return;let k=skill
  <div class="res" style="margin-top:10px">${[["帶兵能力",g.cmd],["政治手腕",g.pol],["武力",g.val],["魅力",g.cha],["忠誠",g.loyalty],["經驗",g.exp],["兵力／上限",g.troop=="aviation"?g.troops+"／10架":fmt(g.troops)+"／"+fmt(troopCap(g))+"人"],["攻擊力",g.atk],["武裝",g.arm],["戰技",g.skill],["體力",g.stamina],["士氣",g.morale]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div>
  <div class="evt" style="margin-top:10px"><b>【專屬技能】${k.name}</b><div class="small" style="line-height:1.7">${k.desc}<br>實裝效果：${skillLabel(g)}</div></div>
  <button style="width:100%;margin-top:10px" onclick="renderDex()">返回圖鑑</button>`)};
-window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：戰場名牌姓名後兵力數字以1比100顯示（10000人顯示100，航空顯示架數）；點鋼盔/兵種圖示看將領資訊（砲兵為火炮圖樣、航空兵為雙翼飛機圖樣）（極機密將領表，完整兵力數字）、點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔1-6期學生將領90人（一期40、二期15、三期15、四期15、五期4、六期武漢分校羅瑞卿）於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在初始名單、隊伍與圖鑑均不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍史實將領呈現）；各階段將領名單鎖定：第一幕北伐名單268人（初期將領依民國14年1925年史實派系分配：國民革命軍含新桂系與駐粵滇軍、奉系含直魯聯軍、五省聯軍、直系含皖系殘部、國民軍、晉系、川軍、滇系、湘系與地方在野；孫中山、郭松齡、鄧鏗、段芝貴、倪嗣沖、馮國璋、蔡鍔、秋瑾、孫烈臣等民國14年後未出現人物已刪除，黃埔1-6期學生90人不在初始名單、北伐誓師後才加入），第二幕1937-1941國軍177人＋日軍30人＋美軍陳納德飛虎隊，第三幕1942-1945國軍158人（1942年前殉國、病逝或被俘者如張自忠、謝晉元、葉挺不含）＋日軍30人＋美軍10將領（僅中國戰區：史迪威、陳納德、魏德邁、索爾登、羅伯特·麥克盧爾、杜立德、博特納、梅里爾、斯特拉特邁耶、斯科特）；八路軍、新四軍為國軍編制一併計入，已故、退役、幽禁、投敵偽政權或未任軍職者不可用，階段外將領不出現、圖鑑同步、存檔遷移不突破。日軍與美軍將領均AI繪製頭像，且僅列中國戰區出場將領（日軍為華北／華中／華南派遣軍與關東軍30人，太平洋與東南亞戰區將領不列）。部隊帶兵量：北伐步兵師12000人（北伐時期無裝甲兵，裝甲部隊抗戰時期才成軍，杜聿明、邱清泉、戴安瀾等第二、三幕才為裝甲兵）；抗戰步兵師10000人、精銳德械師12000人（第二幕國軍）、精銳美械師15000人（第三幕國軍與美軍）；騎兵8000人、砲兵3000人、裝甲兵2000人（僅抗戰幕）、航空兵飛機10架。日軍帶兵量統一師團20000人（騎兵比照師團）、砲兵5000人、裝甲兵7000人、航空兵飛機10架。征兵補充至帶兵量上限，戰鬥損耗依兵種單位計算（航空損耗以架計）。各階段依原作期程結束：第一幕北伐至1937年7月七七事變，仍未完成全國統一以失敗論（統一則勝利，連貫模式進入抗戰）；第二幕抗戰前期至1941年12月珍珠港事件，撐到即勝利；第三幕抗戰後期至1945年8月日本投降，保有15省以上勝利、收復34省提前勝利。畫面上方顯示期限剩餘月份，剩12/6/3/1個月時提醒。俘虜處置：戰勝後敗方將領有機率被俘（部隊潰滅機率較高）；北伐時期可決定釋放（回敵方）、登用（加入我方，忠誠約60）或槍斃（移除）；抗戰時期俘虜日軍將領只能直接槍斃，無釋放或登用。</p>`);
+window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：戰場名牌姓名後兵力數字以1比100顯示（10000人顯示100，航空顯示架數）；點鋼盔/兵種圖示看將領資訊（砲兵為火炮圖樣、航空兵為雙翼飛機圖樣）（極機密將領表，完整兵力數字）、點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔1-6期學生將領90人（一期40、二期15、三期15、四期15、五期4、六期武漢分校羅瑞卿）於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在初始名單、隊伍與圖鑑均不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍史實將領呈現）；各階段將領名單鎖定：第一幕北伐名單268人（初期將領依民國14年1925年史實派系分配：國民革命軍含新桂系與駐粵滇軍、奉系含直魯聯軍、五省聯軍、直系含皖系殘部、國民軍、晉系、川軍、滇系、湘系與地方在野；孫中山、郭松齡、鄧鏗、段芝貴、倪嗣沖、馮國璋、蔡鍔、秋瑾、孫烈臣等民國14年後未出現人物已刪除，黃埔1-6期學生90人不在初始名單、北伐誓師後才加入），第二幕1937-1941國軍177人＋日軍30人＋美軍陳納德飛虎隊，第三幕1942-1945國軍158人（1942年前殉國、病逝或被俘者如張自忠、謝晉元、葉挺不含）＋日軍30人＋美軍10將領（僅中國戰區：史迪威、陳納德、魏德邁、索爾登、羅伯特·麥克盧爾、杜立德、博特納、梅里爾、斯特拉特邁耶、斯科特）；八路軍、新四軍為國軍編制一併計入，已故、退役、幽禁、投敵偽政權或未任軍職者不可用，階段外將領不出現、圖鑑同步、存檔遷移不突破。日軍與美軍將領均AI繪製頭像，且僅列中國戰區出場將領（日軍為華北／華中／華南派遣軍與關東軍30人，太平洋與東南亞戰區將領不列）。部隊帶兵量：北伐步兵師12000人（北伐時期無裝甲兵，裝甲部隊抗戰時期才成軍，杜聿明、邱清泉、戴安瀾等第二、三幕才為裝甲兵）；抗戰步兵師10000人、精銳德械師12000人（第二幕國軍）、精銳美械師15000人（第三幕國軍與美軍）；騎兵8000人、砲兵3000人、裝甲兵2000人（僅抗戰幕）、航空兵飛機10架。日軍帶兵量統一師團20000人（騎兵比照師團）、砲兵5000人、裝甲兵7000人、航空兵飛機10架。征兵補充至帶兵量上限，戰鬥損耗依兵種單位計算（航空損耗以架計）。各階段依原作期程結束：第一幕北伐至1937年7月七七事變，仍未完成全國統一以失敗論（統一則勝利，連貫模式進入抗戰）；第二幕抗戰前期至1941年12月珍珠港事件，撐到即勝利；第三幕抗戰後期至1945年8月日本投降，保有15省以上勝利、收復34省提前勝利。畫面上方顯示期限剩餘月份，剩12/6/3/1個月時提醒。戰鬥音效：攻擊時依兵種即時合成音效（步兵步槍、騎兵衝鋒軍號、砲兵火炮、裝甲戰車炮、航空俯衝轟炸、肉搏刀槍），命中、部隊潰滅、佔領城市、俘虜處置與勝敗亦有音效；右上🔊／戰場資訊欄可開關並記住設定，離線可用。俘虜處置：戰勝後敗方將領有機率被俘（部隊潰滅機率較高）；北伐時期可決定釋放（回敵方）、登用（加入我方，忠誠約60）或槍斃（移除）；抗戰時期俘虜日軍將領只能直接槍斃，無釋放或登用。</p>`);
 // ===== 開局流程 =====
 let selAct=0;
 $$("#scrTitle .act[data-act]").forEach(b=>b.onclick=()=>{SETUP={chain:false,humans:null};selAct=+b.dataset.act;$("#actName").textContent=ACTS[selAct].name;
