@@ -116,7 +116,7 @@ body{background:#efe0ae;color:#3a2410}
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="endMonth" class="hidden">結束本月▶</button></div>
 
 <section id="scrTitle" class="screen"><h1>大時代的故事</h1><div class="sub">戰棋版・民國軍閥爭霸（1992 漢堂原作重製）</div>
-<button class="act" data-act="0">第一幕・北伐時期<small>1926年7月 國民革命軍崛起 — 10勢力任選，統一全國</small></button>
+<button class="act" data-act="0">第一幕・北伐時期<small>1926年6月整軍・7月誓師北伐 — 10勢力任選，統一全國</small></button>
 <button class="act" data-act="1">第二幕・抗戰前期<small>1937年7月 七七盧溝橋事變 — 以空間換時間，撐到珍珠港</small></button>
 <button class="act" data-act="2">第三幕・抗戰後期<small>1941年12月 日軍偷襲珍珠港 — 美援到來，收復失地</small></button>
 <button class="act" id="btnChain">連貫模式・北伐→抗戰<small>1926北伐統一後連貫進入抗戰前期、後期，版圖將領資源繼承</small></button>
@@ -151,7 +151,7 @@ const FACTIONS=[
 {id:"zhao",leader:"趙恆惕",name:"湘系",color:"#2e86c1",home:"湖南",provs:["湖南"]},
 {id:"local",leader:"地方勢力",name:"地方勢力",color:"#7f8c8d",home:"",provs:[]},
 {id:"japan",leader:"日軍",name:"日本軍",color:"#922b21",home:"台灣",provs:["台灣"]}];
-const ACTS=[{name:"第一幕・北伐時期",y:1926,m:7},{name:"第二幕・抗戰前期",y:1937,m:7},{name:"第三幕・抗戰後期",y:1941,m:12}];
+const ACTS=[{name:"第一幕・北伐時期",y:1926,m:6},{name:"第二幕・抗戰前期",y:1937,m:7},{name:"第三幕・抗戰後期",y:1941,m:12}];
 const TROOP={infantry:["步兵",20000],guard:["精銳步兵",20000],cavalry:["騎兵",10000],artillery:["炮兵",2000],armored:["裝甲",200],aviation:["航空",100]};
 let G=null, selProv=0, portraits={}, SETUP={chain:false,humans:null};
 function rangeOf(u){return u.g.troop=="aviation"?4:u.g.troop=="artillery"?3:1}
@@ -204,7 +204,15 @@ function skillLabel(g){let k=skillOf(g);return `【技能】${k.name}（${{atk:"
 function neighbors(i){let a=PROV[i];return PROV.map((p,j)=>[j,Math.hypot(p[1]-a[1],(p[2]-a[2])*1.25)]).filter(x=>x[0]!=i&&x[1]<17).map(x=>x[0])}
 function log(t){let el=$("#log");el.innerHTML=`<div>${t}</div>`+el.innerHTML}
 function faction(id){return FACTIONS.find(f=>f.id==id)}
-function provGens(i){return G.gens.filter(g=>g.prov==i&&g.alive)}
+function isHuangpuStudent(g){return /黃埔[一二三四五六]期|黃埔武漢分校/.test((g&&g.era)||"")}
+function provGens(i){return G.gens.filter(g=>g.prov==i&&g.alive&&g.joined!==false)}
+function joinHuangpu(g){let pending=g.gens.filter(x=>isHuangpuStudent(x)&&x.joined===false);
+ let owned=g.provs.filter(p=>p.owner=="nra");if(!owned.length)owned=g.provs.filter(p=>p.name=="廣東");
+ pending.forEach((x,k)=>{x.joined=true;x.fac="nra";x.prov=owned[k%owned.length].i;x.loyalty=Math.max(x.loyalty,90);x.morale=clamp(x.morale+8,0,100)});
+ return pending.length}
+function migrateHuangpu(){if(!G||G.act!=0)return;
+ if((G.eventsDone||[]).includes("1926-7")){G.gens.forEach(x=>{if(isHuangpuStudent(x)&&x.joined===undefined)x.joined=false});joinHuangpu(G)}
+ else G.gens.forEach(x=>{if(isHuangpuStudent(x)&&x.joined===undefined){x.joined=false;x.fac="nra"}})}
 function provTroops(i){return provGens(i).reduce((s,g)=>s+g.troops,0)}
 function newGame(act,facId){
  G={act,year:ACTS[act].y,month:ACTS[act].m,player:facId,cmds:0,taxYear:{},truce:{},over:false,provs:[],gens:[],eventsDone:[],eventLog:[],startMonths:ACTS[act].y*12+ACTS[act].m,chain:!!SETUP.chain,humans:SETUP.humans||[facId],humanIdx:0,diff:parseFloat((document.querySelector("#selDiff")||{}).value||1),goldMult:parseFloat((document.querySelector("#selGold")||{}).value||1)};
@@ -232,11 +240,15 @@ function newGame(act,facId){
   let cap=TROOP[r.troop][1];
   G.gens.push({...r,id:idx,fac,prov,alive:true,loyalty:lf?100:ri(70,95),exp:ri(0,40),troops:Math.round(cap*rnd(.35,.85)),atk:ri(25,60)+Math.round(r.val/4),arm:ri(5,12),skill:ri(40,75),stamina:ri(80,100),morale:ri(75,95)});
  });
+ // 黃埔軍校學生將領: 北伐誓師(1926-7)宣布後才加入國軍; 抗戰幕開局已在國軍
+ G.gens.forEach((g,k)=>{if(!isHuangpuStudent(g))return;
+  if(act==0){g.joined=false;g.fac="nra";g.prov=PROV.findIndex(p=>p[0]=="廣東")}
+  else{g.joined=true;g.fac="nra";let owned=G.provs.filter(p=>p.owner=="nra");if(owned.length)g.prov=owned[k%owned.length].i}});
  // 日軍將領(新創30人)
  if(act>0){let jp=["岡村寧次","板垣征四郎","土肥原賢二","松井石根","畑俊六","杉山元","寺內壽一","山下奉文","本間雅晴","今村均","阿南惟幾","牛島滿","栗林忠道","石原莞爾","東條英機","梅津美治郎","河邊正三","西尾壽造","多田駿","香月清司","磯谷廉介","中島今朝吾","柳川平助","谷壽夫","朝香宮鳩彥","山田乙三","本庄繁","菱刈隆","小磯國昭","後宮淳"];
   jp.forEach((n,k)=>{let owned=G.provs.filter(p=>p.owner=="japan");G.gens.push({name:n,era:"日本陸軍將領",faction:"japan",cmd:ri(80,96),val:ri(75,92),str:80,pol:60,cha:60,troop:["infantry","armored","artillery","aviation"][k%4],tactic:["華北治安戰：守城防禦+25%","閃電進攻：全軍攻擊+28%","特務謀略：士氣威壓+20%","華中派遣：攻擊+24%","長期作戰：補給糧食+20%"][k%5],id:1000+k,fac:"japan",prov:owned[k%owned.length].i,alive:true,loyalty:100,exp:50,troops:Math.round(TROOP[["infantry","armored","artillery","aviation"][k%4]][1]*.9),atk:ri(70,95),arm:act==1?14:11,skill:ri(65,85),stamina:95,morale:92})});}
  // 每省至少1名守將
- G.provs.forEach(p=>{if(!provGens(p.i).some(g=>g.fac==p.owner)){let cand=G.gens.filter(g=>g.fac==p.owner&&provGens(g.prov).length>2)[0]||G.gens.filter(g=>g.fac=="local")[0];if(cand){cand.prov=p.i;cand.fac=p.owner}}});
+ G.provs.forEach(p=>{if(!provGens(p.i).some(g=>g.fac==p.owner)){let cand=G.gens.filter(g=>g.fac==p.owner&&g.joined!==false&&provGens(g.prov).length>2)[0]||G.gens.filter(g=>g.fac=="local"&&g.joined!==false)[0];if(cand){cand.prov=p.i;cand.fac=p.owner}}});
  G.provs.forEach(p=>{let gs=provGens(p.i).sort((a,b)=>b.pol-a.pol);p.governor=gs[0]?gs[0].name:"—"});
  G.provs.filter(p=>p.owner==facId).forEach(p=>{p.gold=Math.round(p.gold*G.goldMult);p.food=Math.round(p.food*G.goldMult)});G.cmds=cmdLimit(); selProv=G.provs.findIndex(p=>p.owner==facId);
  show("scrGame");$("#endMonth").classList.remove("hidden");renderAll();
@@ -557,7 +569,7 @@ $("#endMonth").onclick=()=>{
 };
 // ===== 第二期: 歷史事件【新創】 =====
 const EVENTS=[
-{y:1926,m:7,t:"北伐誓師",d:"國民革命軍誓師北伐，士氣大振。",fx:g=>{g.gens.filter(x=>x.fac=="nra").forEach(x=>x.morale=clamp(x.morale+8,0,100))}},
+{y:1926,m:7,t:"北伐誓師",d:"國民革命軍誓師北伐，士氣大振。黃埔軍校學生將領90人（蔣先雲、陳賡、賀衷寒、關麟徵、杜聿明、鄭洞國、宋希濂等）正式加入國民革命軍！",fx:g=>{joinHuangpu(g);g.gens.filter(x=>x.fac=="nra"&&x.joined!==false).forEach(x=>x.morale=clamp(x.morale+8,0,100))}},
 {y:1927,m:4,t:"寧漢分裂",d:"國民政府內部分裂，政局動盪，各省民忠微降。",fx:g=>g.provs.forEach(p=>p.loyal=clamp(p.loyal-3,0,100))},
 {y:1928,m:6,t:"皇姑屯事件",d:"張作霖遇襲身亡，奉系軍心動搖。",fx:g=>g.gens.filter(x=>x.fac=="feng").forEach(x=>x.morale=clamp(x.morale-12,0,100))},
 {y:1928,m:12,t:"東北易幟",d:"張學良通電易幟，全國形式統一，民心歸向。",fx:g=>g.provs.forEach(p=>p.loyal=clamp(p.loyal+5,0,100))},
@@ -590,7 +602,7 @@ window.showEvents=()=>{let done=(G&&G.eventLog)||[];
 function ending(title,win){
  G.over=true;let mine=G.provs.filter(p=>p.owner==G.player);
  let troops=mine.reduce((s,p)=>s+provTroops(p.i),0);
- let gens=G.gens.filter(g=>g.fac==G.player&&g.alive).length;
+ let gens=G.gens.filter(g=>g.fac==G.player&&g.alive&&g.joined!==false).length;
  let loyal=mine.length?Math.round(mine.reduce((s,p)=>s+p.loyal,0)/mine.length):0;
  let months=(G.year*12+G.month)-(G.startMonths||G.year*12+G.month);
  let score=mine.length*3+Math.min(20,troops/30000)+Math.min(10,gens/4)+loyal/8-(win?Math.min(15,months/12):0);
@@ -630,12 +642,12 @@ window.saveSlot=n=>{localStorage.setItem("dashidaiwar_slot"+n,JSON.stringify(G))
 window.loadMenu=()=>{modal(`<h3>讀取存檔</h3>`+[1,2,3].map(n=>{let s=localStorage.getItem("dashidaiwar_slot"+n);let label="空欄位";
  if(s){try{let d=JSON.parse(s);label=`${ACTS[d.act].name}・${faction(d.player).name}・民國${d.year-1911}年${d.month}月`}catch(e){label="損壞存檔"}}
  return `<div class="row"><div class="grow">欄位${n}：${label}</div><button onclick="loadSlot(${n})" ${s?"":"disabled"}>讀取</button></div>`}).join(""))};
-window.loadSlot=n=>{try{let d=JSON.parse(localStorage.getItem("dashidaiwar_slot"+n));if(!d||!d.provs)throw 0;G=d;G.eventsDone=G.eventsDone||[];G.eventLog=G.eventLog||[];G.startMonths=G.startMonths||(G.year*12+G.month);selProv=G.provs.findIndex(p=>p.owner==G.player);closeModal();show("scrGame");$("#endMonth").classList.remove("hidden");renderAll();log("讀檔完成。")}catch(e){alert("存檔損壞，無法讀取。")}};
+window.loadSlot=n=>{try{let d=JSON.parse(localStorage.getItem("dashidaiwar_slot"+n));if(!d||!d.provs)throw 0;G=d;G.eventsDone=G.eventsDone||[];G.eventLog=G.eventLog||[];G.startMonths=G.startMonths||(G.year*12+G.month);migrateHuangpu();selProv=G.provs.findIndex(p=>p.owner==G.player);closeModal();show("scrGame");$("#endMonth").classList.remove("hidden");renderAll();log("讀檔完成。")}catch(e){alert("存檔損壞，無法讀取。")}};
 // ===== 第二期: 將領圖鑑(275+日軍30) =====
 let dexFilter="all",dexShown=30,dexQuery="";
 function dexPool(){
- if(G&&G.gens&&G.gens.length)return G.gens;
- let pool=window.ROSTER.map((r,i)=>({...r,id:i,fac:{zhili:"wu",fengtian:"feng",jin_anhui:"yan",nra:"nra"}[r.faction]||"local",alive:true,loyalty:80,exp:0,troops:TROOP[r.troop][1]/2,atk:50,arm:8,skill:60,stamina:90,morale:85}));
+ if(G&&G.gens&&G.gens.length)return G.gens.filter(g=>g.joined!==false);
+ let pool=window.ROSTER.map((r,i)=>({...r,id:i,fac:{zhili:"wu",fengtian:"feng",jin_anhui:"yan",nra:"nra"}[r.faction]||"local",alive:true,loyalty:80,exp:0,troops:TROOP[r.troop][1]/2,atk:50,arm:8,skill:60,stamina:90,morale:85})).filter(g=>!isHuangpuStudent(g));
  ["岡村寧次","板垣征四郎","土肥原賢二","松井石根","畑俊六","杉山元","寺內壽一","山下奉文","本間雅晴","今村均","阿南惟幾","牛島滿","栗林忠道","石原莞爾","東條英機","梅津美治郎","河邊正三","西尾壽造","多田駿","香月清司","磯谷廉介","中島今朝吾","柳川平助","谷壽夫","朝香宮鳩彥","山田乙三","本庄繁","菱刈隆","小磯國昭","後宮淳"].forEach((n,k)=>pool.push({name:n,era:"日本陸軍將領",cmd:88,val:85,pol:60,cha:60,troop:["infantry","armored","artillery","aviation"][k%4],tactic:"華北治安戰：守城防禦+25%",id:1000+k,fac:"japan",alive:true,loyalty:100,exp:50,troops:10000,atk:85,arm:13,skill:75,stamina:95,morale:92}));
  return pool;
 }
@@ -659,7 +671,7 @@ window.dexDetail=id=>{let g=dexPool().find(x=>x.id==id);if(!g)return;let k=skill
  <div class="res" style="margin-top:10px">${[["帶兵能力",g.cmd],["政治手腕",g.pol],["武力",g.val],["魅力",g.cha],["忠誠",g.loyalty],["經驗",g.exp],["士兵數",fmt(g.troops)],["攻擊力",g.atk],["武裝",g.arm],["戰技",g.skill],["體力",g.stamina],["士氣",g.morale]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div>
  <div class="evt" style="margin-top:10px"><b>【專屬技能】${k.name}</b><div class="small" style="line-height:1.7">${k.desc}<br>實裝效果：${skillLabel(g)}</div></div>
  <button style="width:100%;margin-top:10px" onclick="renderDex()">返回圖鑑</button>`)};
-window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（275+日軍30）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。抗戰幕國軍將領頭像與公仔戴灰色野戰小帽（青天白日帽徽、短帽簷），北伐幕維持原樣，日軍將領不變。</p>`);
+window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（275+日軍30）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。抗戰幕國軍將領頭像與公仔戴灰色野戰小帽（青天白日帽徽、短帽簷），北伐幕維持原樣，日軍將領不變。北伐幕1926年6月整軍開局，黃埔軍校學生將領90人於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在隊伍、圖鑑不露面）。</p>`);
 // ===== 開局流程 =====
 let selAct=0;
 $$("#scrTitle .act[data-act]").forEach(b=>b.onclick=()=>{SETUP={chain:false,humans:null};selAct=+b.dataset.act;$("#actName").textContent=ACTS[selAct].name;
@@ -680,7 +692,7 @@ $("#btnHelp").onclick=()=>help();
 $("#btnDex").onclick=()=>showDex();
 $("#btnEvents").onclick=()=>showEvents();
 $("#btnLoad").onclick=()=>loadMenu();
-$("#btnContinue").onclick=()=>{try{let d=JSON.parse(localStorage.getItem("dashidaiwar_auto"));if(!d)throw 0;G=d;G.eventsDone=G.eventsDone||[];G.eventLog=G.eventLog||[];G.startMonths=G.startMonths||(G.year*12+G.month);selProv=G.provs.findIndex(p=>p.owner==G.player);show("scrGame");$("#endMonth").classList.remove("hidden");renderAll()}catch(e){alert("尚無進度，請開新遊戲。")}};
+$("#btnContinue").onclick=()=>{try{let d=JSON.parse(localStorage.getItem("dashidaiwar_auto"));if(!d)throw 0;G=d;G.eventsDone=G.eventsDone||[];G.eventLog=G.eventLog||[];G.startMonths=G.startMonths||(G.year*12+G.month);migrateHuangpu();selProv=G.provs.findIndex(p=>p.owner==G.player);show("scrGame");$("#endMonth").classList.remove("hidden");renderAll()}catch(e){alert("尚無進度，請開新遊戲。")}};
 let deferredPrompt=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
 $("#btnInstall").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt()}else alert("請用瀏覽器選單「加入主畫面」安裝，連網開一次完成離線快取。")};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
