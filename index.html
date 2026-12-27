@@ -122,6 +122,28 @@ table.gentable tr:nth-child(even) td:not(.lbl){background:#0e8a8a;color:#fff;fon
 table.gentable tr:nth-child(odd) td:not(.lbl){background:#b5b5b5;color:#222}
 table.gentable td .red{color:#c00;font-weight:bold}table.gentable td .blue{color:#33c;font-weight:bold}
 table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:normal;line-height:1.35;font-size:12px;min-width:96px;background:#e8e8e8!important;color:#222!important;font-weight:bold}
+/* v19 完全套用原作戰場: 左地圖填滿+右米黃資訊欄 */
+#battle{flex-direction:row;background:#3ec412}
+#hexwrap{flex:1 1 auto;min-width:0;height:100%}
+.hex{background-size:100% auto!important;background-repeat:repeat-y!important}
+.hex .doll{width:clamp(20px,6.4vw,30px)}
+.unitbox .nm{font-size:7px;max-width:27px}
+.citytag{font-size:7px;max-width:27px;white-space:normal;line-height:1.1;text-align:center}
+#bside{flex:0 0 116px;background:#f2e3a1;color:#3a2410;border-left:4px double #8a6d1f;padding:6px 5px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;font-size:11px}
+#bside .bprov{font-weight:bold;font-size:12px;white-space:nowrap;letter-spacing:-.5px;color:#3a2410;line-height:1.3}
+#bside .bvs{font-size:12px;line-height:1.35;border-bottom:2px solid #2a4a9a;padding-bottom:4px}
+#bside .bvs .atkword{color:#c00;font-weight:bold}
+#bside table.bstats{width:100%;border-collapse:collapse;font-size:11px}
+#bside table.bstats td{padding:1.5px 0;text-align:right;font-variant-numeric:tabular-nums}
+#bside table.bstats td.lbl{text-align:center;color:#2a2a8a;font-weight:bold;white-space:nowrap}
+#bside table.bstats td.r{text-align:right}
+#bside .bdiv{border-top:2px solid #2a4a9a}
+#bside .bsel{font-weight:bold;font-size:12px;color:#5a1010;min-height:16px}
+#bside .bcmds{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#bside .bcmds button{background:#f7ecc4;border:1px solid #c9a84a;color:#3a2410;border-radius:6px;padding:6px 0;font-size:10px;letter-spacing:-1px;white-space:nowrap;min-width:0;overflow:hidden}
+#bside #binfo{font-size:10px;line-height:1.45;color:#5a3a10;background:transparent!important;padding:0!important;white-space:normal!important}
+#bside .blegend{font-size:9.5px;line-height:1.6;color:#5a3a10;border-top:1px solid #c9a84a;padding-top:4px}
+@media(max-width:370px){#bside{flex-basis:106px}}
 </style></head><body>
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="endMonth" class="hidden">結束本月▶</button></div>
 
@@ -498,15 +520,29 @@ function hexDist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
 function renderBattle(){
  let el=$("#battle");let mySide=B.hot?B.curSide:(B.side=="atk"?"atk":"def");
  let atkU=B.units.filter(u=>u.side=="atk"&&u.g.troops>0),defU=B.units.filter(u=>u.side=="def"&&u.g.troops>0),pv=G.provs[B.to];
- el.innerHTML=`<div class="top"><b>${pv.name}省[${B.to+1}]</b><span class="pill">${G.year}年${G.month}月 第${B.turn}天</span><span class="pill">${faction(B.atkFac).leader} <span style="color:#c00;font-weight:bold">攻擊</span> ${faction(B.defFac).leader}</span><div class="bstat"><div>單位數 <b>${atkU.length}</b>/${defU.length}</div><div>士兵數 <b>${fmt(atkU.filter(u=>u.g.troop!="aviation").reduce((a,u)=>a+u.g.troops,0))}</b>/${fmt(defU.filter(u=>u.g.troop!="aviation").reduce((a,u)=>a+u.g.troops,0))}</div><div>飛機 <b>${atkU.filter(u=>u.g.troop=="aviation").reduce((a,u)=>a+u.g.troops,0)}架</b>/${defU.filter(u=>u.g.troop=="aviation").reduce((a,u)=>a+u.g.troops,0)}架</div><div>黃金 <b>${fmt(pv.gold)}</b></div><div>糧食 <b>${fmt(pv.food)}</b></div><div>彈藥 <b>${fmt(pv.ammo)}</b></div><div>燃料 <b>${fmt(pv.fuel)}</b></div></div></div>
- <div id="skillSlot">${B.banner?`<div id="skillBanner">${B.banner}</div>`:""}</div><div id="hexwrap">${Array.from({length:8},(_,y)=>`<div class="hexrow" style="margin-left:0">${Array.from({length:10},(_,x)=>{
+ let atkSold=atkU.filter(u=>u.g.troop!="aviation").reduce((a,u)=>a+u.g.troops,0),defSold=defU.filter(u=>u.g.troop!="aviation").reduce((a,u)=>a+u.g.troops,0);
+ let atkAir=atkU.filter(u=>u.g.troop=="aviation").reduce((a,u)=>a+u.g.troops,0),defAir=defU.filter(u=>u.g.troop=="aviation").reduce((a,u)=>a+u.g.troops,0);
+ let apv=G.provs[B.from]||pv;let heldCities=B.cells.filter(c=>c.city&&B.units.some(v=>v.side=="atk"&&v.x==c.x&&v.y==c.y&&v.g.troops>0)).length,totalCities=B.cells.filter(c=>c.city).length;
+ el.innerHTML=`<div id="skillSlot">${B.banner?`<div id="skillBanner">${B.banner}</div>`:""}</div><div id="hexwrap">${Array.from({length:8},(_,y)=>`<div class="hexrow" style="margin-left:0">${Array.from({length:10},(_,x)=>{
    let c=B.cells[y*10+x],u=B.units.find(u=>u.x==x&&u.y==y&&u.g.troops>0);
    let cls="hex";let reach=B.sel?reachable(B.sel):{};if(B.sel&&!u&&reach[x+","+y]!==undefined&&(x!=B.sel.x||y!=B.sel.y))cls+=" move";if(B.sel&&u&&u.side!=mySide&&hexDist(B.sel,u)<=rangeOf(B.sel))cls+=" atk";
    let img=(window.TERRAIN_IMG||{})[c.t];let held=c.city&&B.units.some(v=>v.side=="atk"&&v.x==x&&v.y==y&&v.g.troops>0);
    return `<div class="${cls}" style="background:${TERRAIN[c.t][3]}${img?`;background-image:url(${img})`:""}" onclick="hexClick(${x},${y})" title="${c.city?c.cityName+(c.capital?"(省會)":""):TERRAIN[c.t][0]}">${u?`<div class="unitbox">${dollSVG(u.g)}<div class="nm" style="background:${faction(u.g.fac).color}">${u.g.name} ${fmt(u.g.troops)}${u.g.troop=="aviation"?"架":""}</div></div>`:""}${c.city?`<div class="citytag ${c.capital?"cap":""} ${held?"held":""}">${c.capital?"★":""}${c.cityName}</div>`:""}</div>`}).join("")}</div>`).join("")}</div>
- <div class="legend"><span>⛰山地不可行走</span><span>🌊渡河耗7機動力(減半)</span><span>🛤鐵路耗1移動力加成</span><span>★省會</span><span>城市 ${B.cells.filter(c=>c.city&&B.units.some(v=>v.side=="atk"&&v.x==c.x&&v.y==c.y&&v.g.troops>0)).length}/${B.cells.filter(c=>c.city).length} 已佔</span></div>
- <div style="padding:4px 10px" class="small" id="binfo">${B.sel?`${B.sel.g.name}（${troopName(B.sel.g)}）${troopsLabel(B.sel.g)} 機動力${B.sel.mp}・${skillLabel(B.sel.g)} — 點空格移動、點敵軍攻擊`:"點我方部隊下令：1移動 2攻擊 3撤退 4駐軍 5查閱"}</div>
- <div class="bbar"><button onclick="bCmd('retreat')">3.撤退</button><button onclick="bCmd('garrison')">4.駐軍</button><button onclick="bCmd('inspect')">5.查閱</button><button onclick="endBattleTurn()">結束回合▶</button></div>`;
+ <aside id="bside"><div class="bprov">${pv.name}省[${B.to+1}] ${G.month}月${B.turn}日<br><span style="font-size:10px">${G.year}年</span></div>
+ <div class="bvs">${faction(B.atkFac).leader} <span class="atkword">攻擊</span> ${faction(B.defFac).leader}</div>
+ <table class="bstats">
+ <tr><td>${atkU.length}</td><td class="lbl">單位數</td><td class="r">${defU.length}</td></tr>
+ <tr><td>${fmt(atkSold)}</td><td class="lbl">士兵數</td><td class="r">${fmt(defSold)}</td></tr>
+ <tr><td>${atkAir}架</td><td class="lbl">飛機</td><td class="r">${defAir}架</td></tr>
+ <tr><td>${fmt(apv.gold)}</td><td class="lbl">黃金</td><td class="r">${fmt(pv.gold)}</td></tr>
+ <tr><td>${fmt(apv.food)}</td><td class="lbl">糧食</td><td class="r">${fmt(pv.food)}</td></tr>
+ <tr><td>${fmt(apv.ammo)}</td><td class="lbl">彈藥</td><td class="r">${fmt(pv.ammo)}</td></tr>
+ <tr><td>${fmt(apv.fuel)}</td><td class="lbl">燃料</td><td class="r">${fmt(pv.fuel)}</td></tr>
+ </table><div class="bdiv"></div>
+ <div class="bsel">${B.sel?B.sel.g.name:faction(mySide=="atk"?B.atkFac:B.defFac).leader}</div>
+ <div class="bcmds"><button onclick="bCmd('move')">〈1〉移動</button><button onclick="bCmd('garrison')">〈4〉駐軍</button><button onclick="bCmd('attack')">〈2〉攻擊</button><button onclick="bCmd('inspect')">〈5〉查閱</button><button onclick="bCmd('retreat')">〈3〉撤退</button><button onclick="endBattleTurn()">結束回合▶</button></div>
+ <div id="binfo">${B.sel?`${B.sel.g.name}（${troopName(B.sel.g)}）${troopsLabel(B.sel.g)} 機動力${B.sel.mp}・${skillLabel(B.sel.g)} — 點空格移動、點敵軍攻擊`:"點我方部隊下令"}</div>
+ <div class="blegend">⛰山地不可行走<br>🌊渡河耗7機動力(減半)<br>🛤鐵路耗1移動力加成<br>★省會・城市 ${heldCities}/${totalCities} 已佔</div></aside>`;
 }
 window.hexClick=(x,y)=>{
  if(B.over)return;let mySide=B.hot?B.curSide:(B.side=="atk"?"atk":"def");
@@ -548,6 +584,7 @@ function attack(a,d){
  renderBattle();checkBattleEnd();
 }
 window.bCmd=t=>{
+ if(t=="move"||t=="attack"){if(!B.sel)return alert("先點選我方部隊");B.banner=t=="move"?"〈1〉移動：點高亮空格":"〈2〉攻擊：點射程內敵軍";renderBattle();setTimeout(()=>{if(B){B.banner="";renderBattle()}},1600);return}
  if(t=="inspect"){modal(`<h3>戰場查閱</h3>`+genTable(B.units.filter(u=>u.g.troops>0).map(u=>u.g)));return}
  if(!B.sel)return alert("先點選我方部隊");
  if(t=="garrison"){B.sel.garrison=true;B.sel.mp=clamp(B.sel.mp+4,0,18);renderBattle();return}
