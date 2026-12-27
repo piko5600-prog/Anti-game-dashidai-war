@@ -82,6 +82,23 @@ body{background:#efe0ae;color:#3a2410}
 #hexwrap{background:#57c81e;padding:4px 0}
 .legend{display:flex;gap:4px;flex-wrap:wrap;padding:5px 8px;background:#f7ecc4;font-size:11px;color:#5a1010}
 .legend span{border:1px solid #8a6d1f;border-radius:99px;padding:2px 7px;background:#fff8dc}
+
+/* v6 戰場地圖填滿 */
+#battle{max-width:none;width:100dvw;height:100dvh}
+#battle .top{flex:0 0 auto;padding:5px 8px}
+#battle .top b{font-size:15px}
+#hexwrap{flex:1 1 auto;display:flex;flex-direction:column;padding:0;overflow:hidden;min-height:0}
+.hexrow{flex:1 1 0;min-height:0;width:100%}
+.hex{flex:1 1 0;width:auto;height:auto;margin:0;clip-path:none}
+.hex .doll{width:clamp(26px,8vw,40px);height:auto;max-height:66%}
+.unitbox .nm{font-size:8px}
+.citytag{bottom:2px}
+.legend{flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;padding:3px 6px;font-size:10px;white-space:nowrap}
+.legend span{padding:1px 6px;flex:0 0 auto}
+#binfo{flex:0 0 auto;padding:2px 8px!important;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbar{flex:0 0 auto;padding:5px 6px;gap:5px}
+.bbar button{padding:7px 2px;font-size:13px}
+#skillBanner{top:44px}
 </style></head><body>
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="endMonth" class="hidden">結束本月▶</button></div>
 
@@ -336,7 +353,7 @@ function hexDist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
 function renderBattle(){
  let el=$("#battle");let mySide=B.side=="atk"?"atk":"def";
  el.innerHTML=`<div class="top"><b>${G.provs[B.to].name}省戰役</b><span class="pill">第${B.turn}天</span><span class="pill">${faction(B.atkFac).name}攻 / ${faction(B.defFac).name}守</span></div>
- <div id="skillSlot">${B.banner?`<div id="skillBanner">${B.banner}</div>`:""}</div><div id="hexwrap">${Array.from({length:8},(_,y)=>`<div class="hexrow" style="margin-left:${y%2?20:0}px">${Array.from({length:10},(_,x)=>{
+ <div id="skillSlot">${B.banner?`<div id="skillBanner">${B.banner}</div>`:""}</div><div id="hexwrap">${Array.from({length:8},(_,y)=>`<div class="hexrow" style="margin-left:0">${Array.from({length:10},(_,x)=>{
    let c=B.cells[y*10+x],u=B.units.find(u=>u.x==x&&u.y==y&&u.g.troops>0);
    let cls="hex";let reach=B.sel?reachable(B.sel):{};if(B.sel&&!u&&reach[x+","+y]!==undefined&&(x!=B.sel.x||y!=B.sel.y))cls+=" move";if(B.sel&&u&&u.side!=mySide&&hexDist(B.sel,u)<=(B.sel.g.troop=="artillery"?3:1))cls+=" atk";
    let img=(window.TERRAIN_IMG||{})[c.t];let held=c.city&&B.units.some(v=>v.side=="atk"&&v.x==x&&v.y==y&&v.g.troops>0);
