@@ -99,10 +99,6 @@ body{background:#efe0ae;color:#3a2410}
 .bbar{flex:0 0 auto;padding:5px 6px;gap:5px}
 .bbar button{padding:7px 2px;font-size:13px}
 #skillBanner{top:44px}
-/* v10 抗戰國軍野戰小帽 */
-.portwrap{position:relative;display:inline-block;line-height:0;flex:0 0 auto}
-.portwrap .capov{position:absolute;left:5%;top:-7%;width:90%;pointer-events:none;filter:drop-shadow(0 1px 1px #0007);z-index:2}
-.dexcard .portwrap{display:block;width:56px;margin:0 auto}
 /* v8 完全照參考圖: DOS像素地形+米黃資訊欄 */
 .hex{background-size:100% 100%!important;background-position:center!important;image-rendering:pixelated}
 #hexwrap{background:#4ed10f}
@@ -156,17 +152,11 @@ const TROOP={infantry:["步兵",20000],guard:["精銳步兵",20000],cavalry:["�
 let G=null, selProv=0, portraits={}, SETUP={chain:false,humans:null};
 function rangeOf(u){return u.g.troop=="aviation"?4:u.g.troop=="artillery"?3:1}
 function portrait(name){return portraits[name]||""}
-// 抗戰幕(第二/三幕)國軍將領: 灰色野戰小帽+青天白日帽徽+短帽簷(參考抗戰國民革命軍小帽); 北伐幕原樣, 日軍不變
-function warCap(g){return !!(g&&g.fac!="japan"&&(g.war===true||(G&&G.act>0)))}
-function sunBadge(cx,cy,r){let rays="";for(let i=0;i<12;i++){let a=i*Math.PI/6;rays+=`<line x1="${(cx+Math.cos(a)*r*.42).toFixed(1)}" y1="${(cy+Math.sin(a)*r*.42).toFixed(1)}" x2="${(cx+Math.cos(a)*r*.88).toFixed(1)}" y2="${(cy+Math.sin(a)*r*.88).toFixed(1)}" stroke="#fff" stroke-width="${(r*.24).toFixed(1)}" stroke-linecap="round"/>`}
- return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#16365f" stroke="#f2f2f2" stroke-width="${(r*.14).toFixed(1)}"/>${rays}<circle cx="${cx}" cy="${cy}" r="${(r*.4).toFixed(1)}" fill="#fff"/>`}
-function capSVG(){return `<svg class="capov" viewBox="0 0 100 62" aria-label="國軍野戰小帽"><path d="M7 44 C8 25 24 13 50 13 C76 13 92 25 93 44 Z" fill="#7b8791" stroke="#4c565f" stroke-width="2"/><path d="M7 44 C8 25 24 13 50 13 L50 44 Z" fill="#8b97a1" opacity=".55"/><path d="M18 40 C22 28 34 20 46 18 M82 40 C78 28 66 20 54 18" stroke="#5d6873" fill="none" stroke-width="1.6" opacity=".7"/><rect x="7" y="40" width="86" height="9" fill="#66727d" stroke="#4c565f"/><ellipse cx="50" cy="53" rx="33" ry="7" fill="#5d6873" stroke="#454f58" stroke-width="1.5"/>${sunBadge(50,30,10.5)}<circle cx="50" cy="44.5" r="2.4" fill="#2e343a"/></svg>`}
-function imgTag(name,cls,g){let p=portrait(name);let core=p?`<img class="${cls||'port'}" src="${p}">`:`<span class="${cls||'port'}" style="display:inline-flex;align-items:center;justify-content:center;font-size:20px">${name[0]}</span>`;
- return warCap(g)?`<span class="portwrap" data-warcap="1">${core}${capSVG()}</span>`:core}
+function imgTag(name,cls,g){let p=portrait(name);return p?`<img class="${cls||'port'}" src="${p}">`:`<span class="${cls||'port'}" style="display:inline-flex;align-items:center;justify-content:center;font-size:20px">${name[0]}</span>`}
 // ===== 第二期: Q版全身公仔(依兵種造型+勢力色,275+30將領全數) =====
 function dollSVG(g,big){
  let col=(faction(g.fac)||{}).color||"#7f8c8d",skin=["#ffd9b3","#f2c79b","#e8b088"][(g.id||0)%3],hair=["#222","#444","#111","#555"][(g.id||0)%4];
- let jp=g.fac=="japan",wc=warCap(g),cap=jp?"#5a6b3a":wc?"#7b8791":col;
+ let jp=g.fac=="japan",cap=jp?"#5a6b3a":col;
  let gear="";
  if(g.troop=="cavalry")gear=`<ellipse cx="20" cy="42" rx="16" ry="7" fill="#8a5a2b"/><circle cx="34" cy="36" r="5" fill="#8a5a2b"/><path d="M30 22 L40 12" stroke="#ddd" stroke-width="3" stroke-linecap="round"/>`;
  else if(g.troop=="artillery")gear=`<circle cx="12" cy="44" r="6" fill="#333"/><path d="M12 44 L34 30" stroke="#2f4f2f" stroke-width="6" stroke-linecap="round"/>`;
@@ -181,7 +171,7 @@ function dollSVG(g,big){
  <rect x="12" y="27" width="16" height="3" fill="#d8a83a"/>
  <path d="M12 22 L6 31 M28 22 L34 29" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
  <circle cx="20" cy="12" r="8" fill="${skin}"/>
- <path d="M12 11 a8 8 0 0 1 16 0 Z" fill="${cap}"/><rect x="11" y="10" width="18" height="3" rx="1.5" fill="${wc?"#66727d":cap}"/>${wc?`<ellipse cx="20" cy="13.6" rx="7" ry="1.7" fill="#5d6873"/>${sunBadge(20,7.6,2.9)}`:""}
+ <path d="M12 11 a8 8 0 0 1 16 0 Z" fill="${cap}"/><rect x="11" y="10" width="18" height="3" rx="1.5" fill="${cap}"/>
  <circle cx="17" cy="13" r="1.1" fill="#222"/><circle cx="23" cy="13" r="1.1" fill="#222"/>
  <path d="M17 17 q3 2 6 0" stroke="#a55" fill="none" stroke-width="1.2"/></svg>`;
 }
@@ -671,12 +661,12 @@ window.dexDetail=id=>{let g=dexPool().find(x=>x.id==id);if(!g)return;let k=skill
  <div class="res" style="margin-top:10px">${[["帶兵能力",g.cmd],["政治手腕",g.pol],["武力",g.val],["魅力",g.cha],["忠誠",g.loyalty],["經驗",g.exp],["士兵數",fmt(g.troops)],["攻擊力",g.atk],["武裝",g.arm],["戰技",g.skill],["體力",g.stamina],["士氣",g.morale]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div>
  <div class="evt" style="margin-top:10px"><b>【專屬技能】${k.name}</b><div class="small" style="line-height:1.7">${k.desc}<br>實裝效果：${skillLabel(g)}</div></div>
  <button style="width:100%;margin-top:10px" onclick="renderDex()">返回圖鑑</button>`)};
-window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（275+日軍30）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。抗戰幕國軍將領頭像與公仔戴灰色野戰小帽（青天白日帽徽、短帽簷），北伐幕維持原樣，日軍將領不變。北伐幕1926年6月整軍開局，黃埔軍校學生將領90人於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在隊伍、圖鑑不露面）。</p>`);
+window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（275+日軍30）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔軍校學生將領90人於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在隊伍、圖鑑不露面）。</p>`);
 // ===== 開局流程 =====
 let selAct=0;
 $$("#scrTitle .act[data-act]").forEach(b=>b.onclick=()=>{SETUP={chain:false,humans:null};selAct=+b.dataset.act;$("#actName").textContent=ACTS[selAct].name;
  let list=selAct==0?FACTIONS.slice(0,10):[FACTIONS[0],FACTIONS[5],FACTIONS[6],FACTIONS[8]];
- $("#leaders").innerHTML=list.map(f=>`<button class="leader" data-f="${f.id}">${imgTag(f.leader,'port',{fac:f.id,war:selAct>0})}<span><b>${f.leader}</b><br><span class="small">${f.name}・${f.home}</span></span></button>`).join("");
+ $("#leaders").innerHTML=list.map(f=>`<button class="leader" data-f="${f.id}">${imgTag(f.leader,'port')}<span><b>${f.leader}</b><br><span class="small">${f.name}・${f.home}</span></span></button>`).join("");
  $$("#leaders .leader").forEach(x=>x.onclick=()=>newGame(selAct,x.dataset.f));
  show("scrLeader")});
 $("#btnChain").onclick=()=>{SETUP={chain:true,humans:null};selAct=0;$("#actName").textContent="連貫模式・第一幕北伐（選領袖）";
