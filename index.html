@@ -240,6 +240,10 @@ function addUsaGens(){if(!G||G.act==0)return;let want=usaForAct(G.act).map(u=>u[
  usaForAct(G.act).forEach((u,k)=>{if(G.gens.some(g=>g.name==u[0]))return;
   G.gens.push({name:u[0],era:u[1],faction:"usa",cmd:u[3],val:88,str:85,pol:80,cha:88,troop:u[2],tactic:u[4],id:2000+USA_GENS.findIndex(x=>x[0]==u[0]),fac:"usa",prov:-1,alive:true,joined:true,loyalty:100,exp:60,troops:Math.round(troopCap({troop:u[2],fac:"usa"})*.8),atk:85,arm:15,skill:80,stamina:95,morale:95})})}
 const TROOP={infantry:["步兵師"],guard:["精銳師"],cavalry:["騎兵"],artillery:["砲兵"],armored:["裝甲兵"],aviation:["航空兵"]};
+// v28 兵種檢核: 北伐時期無裝甲兵(國軍裝甲部隊抗戰時期才成軍),杜聿明/邱清泉/戴安瀾等抗戰幕才為裝甲兵;空軍將領北伐時為步兵/精銳
+const WAR_ONLY_TROOP={armored:{"杜聿明":"guard","黃維":"guard","邱清泉":"infantry","戴安瀾":"infantry","許光達":"infantry","周士第":"infantry","侯鏡如":"infantry"},aviation:{"周至柔":"guard","王叔銘":"infantry","毛邦初":"infantry","常乾坤":"infantry"}};
+function effTroop(name,troop,act){if(act==0){for(let t in WAR_ONLY_TROOP)if(troop==t&&WAR_ONLY_TROOP[t][name])return WAR_ONLY_TROOP[t][name];if(troop=="armored")return "infantry";return troop}for(let t in WAR_ONLY_TROOP)if(WAR_ONLY_TROOP[t][name])return t;return troop}
+function applyTroopEra(){if(!G)return;G.gens.forEach(g=>{let nt=effTroop(g.name,g.troop,G.act);if(nt!=g.troop){let oc=troopCap(g)||1;g.troop=nt;g.troops=Math.round((g.troops||0)*troopCap(g)/oc)}});clampTroops()}
 // 帶兵量定案: 北伐步兵師12000; 抗戰步兵師10000/精銳德械師12000(二幕國軍)/精銳美械師15000(三幕國軍與美軍); 騎兵8000/砲兵3000/裝甲兵2000/航空兵飛機10架
 function curAct(){return G?G.act:0}
 function troopCap(g){let act=curAct(),t=typeof g=="string"?g:g.troop,fac=typeof g=="string"?"":g.fac;
@@ -389,8 +393,8 @@ function newGame(act,facId){if(act>0){facId="nra";SETUP.humans=null}
   if(lf){fac=lf.id;prov=PROV.findIndex(p=>p[0]==(act>0&&lf.id=="nra"?"四川":lf.home));}
   if(act>0&&["feng","sun","wu","zhao","yuan"].includes(fac))fac="nra";
   if(prov==null||prov<0){let owned=G.provs.filter(p=>p.owner==fac);prov=owned.length?owned[idx%owned.length].i:idx%36;}
-  let cap=troopCap({troop:r.troop,fac:act>0?"nra":fac});
-  G.gens.push({...r,id:idx,fac,prov,alive:true,loyalty:lf?100:ri(70,95),exp:ri(0,40),troops:Math.round(cap*rnd(.35,.85)),atk:ri(25,60)+Math.round(r.val/4),arm:ri(5,12),skill:ri(40,75),stamina:ri(80,100),morale:ri(75,95)});
+  let et=effTroop(r.name,r.troop,act);let cap=troopCap({troop:et,fac:act>0?"nra":fac});
+  G.gens.push({...r,troop:et,id:idx,fac,prov,alive:true,loyalty:lf?100:ri(70,95),exp:ri(0,40),troops:Math.round(cap*rnd(.35,.85)),atk:ri(25,60)+Math.round(r.val/4),arm:ri(5,12),skill:ri(40,75),stamina:ri(80,100),morale:ri(75,95)});
  });
  // 黃埔軍校學生將領: 北伐誓師(1926-7)宣布後才加入國軍; 抗戰幕開局已在國軍
  G.gens.forEach((g,k)=>{if(!isHuangpuStudent(g))return;
@@ -915,7 +919,7 @@ function continueChain(){
  if(next==2)jpProvs=jpProvs.concat(["江蘇","浙江","安徽","湖北","廣東","山西"]);
  G.provs.forEach(p=>{if(jpProvs.includes(p.name)&&p.owner!=="japan"){p.owner="japan";p.loyal=clamp(p.loyal-10,0,100)}});
  ensureJapanGens();
- applyWarRules(); // 抗戰幕只剩國軍/日軍/美軍盟軍,玩家固定國軍,將領依1937-45名單
+ applyWarRules();applyTroopEra(); // 抗戰幕只剩國軍/日軍/美軍盟軍,玩家固定國軍,將領依1937-45名單
  let mine=G.provs.filter(p=>p.owner==G.player);
  G.gens.filter(g=>g.fac==G.player&&G.provs[g.prov].owner=="japan").forEach((g,k)=>{if(mine.length)g.prov=mine[k%mine.length].i});
  G.cmds=cmdLimit();selProv=G.provs.findIndex(p=>p.owner==G.player);renderAll();saveAuto();checkEvents();
@@ -944,19 +948,19 @@ window.saveSlot=n=>{let old=localStorage.getItem("dashidaiwar_slot"+n);if(old){l
 window.loadMenu=()=>{modal(`<h3>讀取存檔</h3>`+[1,2,3].map(n=>{let s=localStorage.getItem("dashidaiwar_slot"+n);let label="空欄位";
  if(s){try{let d=JSON.parse(s);label=`${ACTS[d.act].name}・${faction(d.player).name}・民國${d.year-1911}年${d.month}月`}catch(e){label="損壞存檔"}}
  return `<div class="row"><div class="grow">欄位${n}：${label}</div><button onclick="loadSlot(${n})" ${s?"":"disabled"}>讀取</button></div>`}).join(""))};
-window.loadSlot=n=>{try{let d=JSON.parse(localStorage.getItem("dashidaiwar_slot"+n));if(!d||!d.provs)throw 0;G=d;migrateTroops();ensureLeaders();G.eventsDone=G.eventsDone||[];G.eventLog=G.eventLog||[];G.startMonths=G.startMonths||(G.year*12+G.month);migrateRemoved();migrateHuangpu();migrateForeign();applyWarRules();selProv=G.provs.findIndex(p=>p.owner==G.player);closeModal();show("scrGame");$("#endMonth").classList.remove("hidden");renderAll();log("讀檔完成。")}catch(e){alert("存檔損壞，無法讀取。")}};
+window.loadSlot=n=>{try{let d=JSON.parse(localStorage.getItem("dashidaiwar_slot"+n));if(!d||!d.provs)throw 0;G=d;migrateTroops();ensureLeaders();G.eventsDone=G.eventsDone||[];G.eventLog=G.eventLog||[];G.startMonths=G.startMonths||(G.year*12+G.month);migrateRemoved();migrateHuangpu();migrateForeign();applyWarRules();applyTroopEra();selProv=G.provs.findIndex(p=>p.owner==G.player);closeModal();show("scrGame");$("#endMonth").classList.remove("hidden");renderAll();log("讀檔完成。")}catch(e){alert("存檔損壞，無法讀取。")}};
 // ===== 第二期: 將領圖鑑(275+日軍30) =====
 let dexFilter="all",dexShown=30,dexQuery="";
 function dexPool(){
  if(G&&G.gens&&G.gens.length)return G.gens.filter(g=>g.joined!==false&&(G.act>0||(g.fac!="japan"&&g.fac!="usa")));
- let pool=window.ROSTER.filter(r=>!REMOVED_PRE1926.has(r.name)).map((r,i)=>({...r,id:window.ROSTER.indexOf(r),fac:histFac1926(r),alive:true,loyalty:80,exp:0,troops:Math.round(troopCap(r)/2),atk:50,arm:8,skill:60,stamina:90,morale:85})).filter(g=>!isHuangpuStudent(g));
+ let pool=window.ROSTER.filter(r=>!REMOVED_PRE1926.has(r.name)).map((r,i)=>{let et=effTroop(r.name,r.troop,0);return{...r,troop:et,id:window.ROSTER.indexOf(r),fac:histFac1926(r),alive:true,loyalty:80,exp:0,troops:Math.round(troopCap({troop:et})/2),atk:50,arm:8,skill:60,stamina:90,morale:85}}).filter(g=>!isHuangpuStudent(g));
  return pool;
 }
 window.showDex=()=>{dexShown=30;if(dexFilter=="japan"&&!(G&&G.act>0))dexFilter="all";renderDex()};
 function renderDex(){
  let pool=dexPool().filter(g=>g.alive!==false);
  let list=pool.filter(g=>(dexFilter=="all"||g.fac==dexFilter||g.troop==dexFilter)&&(!dexQuery||g.name.includes(dexQuery)));
- let facs=(G&&G.act>0)?[["all","全部"],["nra","國軍"],["japan","日軍"],["usa","美軍"]]:[["all","全部"],["nra","國民革命軍"],["feng","奉系"],["sun","五省聯軍"],["wu","直系"],["fengy","國民軍"],["yan","晉系"],["liu","川軍"],["tang","滇系"],["zhao","湘系"],["yuan","黔軍"],["local","地方"]];facs=facs.concat([["infantry","步兵"],["cavalry","騎兵"],["artillery","炮兵"],["armored","裝甲"],["aviation","航空"],["guard","精銳"]]);
+ let facs=(G&&G.act>0)?[["all","全部"],["nra","國軍"],["japan","日軍"],["usa","美軍"]]:[["all","全部"],["nra","國民革命軍"],["feng","奉系"],["sun","五省聯軍"],["wu","直系"],["fengy","國民軍"],["yan","晉系"],["liu","川軍"],["tang","滇系"],["zhao","湘系"],["yuan","黔軍"],["local","地方"]];facs=facs.concat([["infantry","步兵"],["cavalry","騎兵"],["artillery","炮兵"]].concat((G&&G.act>0)?[["armored","裝甲"],["aviation","航空"]]:[]).concat([["guard","精銳"]]));if((dexFilter=="armored"||dexFilter=="aviation")&&!(G&&G.act>0))dexFilter="all";
  modal(`<h3>📖 將領圖鑑（共${pool.length}人${G&&G.act>0?'：國軍'+(G.act==1?'1937-1941':'1942-1945')+'將領'+pool.filter(g=>g.fac=='nra').length+'人＋日軍'+pool.filter(g=>g.fac=='japan').length+'人，美軍盟軍將領'+pool.filter(g=>g.fac=='usa').length+'人':''}）</h3>
  <input id="dexSearch" placeholder="搜尋將領姓名…" value="${dexQuery}">
  <div class="filters">${facs.map(f=>`<button class="${dexFilter==f[0]?"on":""}" onclick="dexSet('${f[0]}')">${f[1]}</button>`).join("")}</div>
@@ -972,7 +976,7 @@ window.dexDetail=id=>{let g=dexPool().find(x=>x.id==id);if(!g)return;let k=skill
  <div class="res" style="margin-top:10px">${[["帶兵能力",g.cmd],["政治手腕",g.pol],["武力",g.val],["魅力",g.cha],["忠誠",g.loyalty],["經驗",g.exp],["兵力／上限",g.troop=="aviation"?g.troops+"／10架":fmt(g.troops)+"／"+fmt(troopCap(g))+"人"],["攻擊力",g.atk],["武裝",g.arm],["戰技",g.skill],["體力",g.stamina],["士氣",g.morale]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div>
  <div class="evt" style="margin-top:10px"><b>【專屬技能】${k.name}</b><div class="small" style="line-height:1.7">${k.desc}<br>實裝效果：${skillLabel(g)}</div></div>
  <button style="width:100%;margin-top:10px" onclick="renderDex()">返回圖鑑</button>`)};
-window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：戰場名牌姓名後兵力數字以1比100顯示（10000人顯示100，航空顯示架數）；點鋼盔/兵種圖示看將領資訊（極機密將領表，完整兵力數字）、點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔1-6期學生將領90人（一期40、二期15、三期15、四期15、五期4、六期武漢分校羅瑞卿）於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在初始名單、隊伍與圖鑑均不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍史實將領呈現）；各階段將領名單鎖定：第一幕北伐名單268人（初期將領依民國14年1925年史實派系分配：國民革命軍含新桂系與駐粵滇軍、奉系含直魯聯軍、五省聯軍、直系含皖系殘部、國民軍、晉系、川軍、滇系、湘系與地方在野；孫中山、郭松齡、鄧鏗、段芝貴、倪嗣沖、馮國璋、蔡鍔、秋瑾、孫烈臣等民國14年後未出現人物已刪除，黃埔1-6期學生90人不在初始名單、北伐誓師後才加入），第二幕1937-1941國軍177人＋日軍30人＋美軍陳納德飛虎隊，第三幕1942-1945國軍158人（1942年前殉國、病逝或被俘者如張自忠、謝晉元、葉挺不含）＋日軍30人＋美軍10將領（僅中國戰區：史迪威、陳納德、魏德邁、索爾登、羅伯特·麥克盧爾、杜立德、博特納、梅里爾、斯特拉特邁耶、斯科特）；八路軍、新四軍為國軍編制一併計入，已故、退役、幽禁、投敵偽政權或未任軍職者不可用，階段外將領不出現、圖鑑同步、存檔遷移不突破。日軍與美軍將領均AI繪製頭像，且僅列中國戰區出場將領（日軍為華北／華中／華南派遣軍與關東軍30人，太平洋與東南亞戰區將領不列）。部隊帶兵量：北伐步兵師12000人；抗戰步兵師10000人、精銳德械師12000人（第二幕國軍）、精銳美械師15000人（第三幕國軍與美軍）；騎兵8000人、砲兵3000人、裝甲兵2000人、航空兵飛機10架。日軍帶兵量統一師團20000人（騎兵比照師團）、砲兵5000人、裝甲兵7000人、航空兵飛機10架。征兵補充至帶兵量上限，戰鬥損耗依兵種單位計算（航空損耗以架計）。各階段依原作期程結束：第一幕北伐至1937年7月七七事變，仍未完成全國統一以失敗論（統一則勝利，連貫模式進入抗戰）；第二幕抗戰前期至1941年12月珍珠港事件，撐到即勝利；第三幕抗戰後期至1945年8月日本投降，保有15省以上勝利、收復34省提前勝利。畫面上方顯示期限剩餘月份，剩12/6/3/1個月時提醒。俘虜處置：戰勝後敗方將領有機率被俘（部隊潰滅機率較高）；北伐時期可決定釋放（回敵方）、登用（加入我方，忠誠約60）或槍斃（移除）；抗戰時期俘虜日軍將領只能直接槍斃，無釋放或登用。</p>`);
+window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：戰場名牌姓名後兵力數字以1比100顯示（10000人顯示100，航空顯示架數）；點鋼盔/兵種圖示看將領資訊（極機密將領表，完整兵力數字）、點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔1-6期學生將領90人（一期40、二期15、三期15、四期15、五期4、六期武漢分校羅瑞卿）於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在初始名單、隊伍與圖鑑均不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍史實將領呈現）；各階段將領名單鎖定：第一幕北伐名單268人（初期將領依民國14年1925年史實派系分配：國民革命軍含新桂系與駐粵滇軍、奉系含直魯聯軍、五省聯軍、直系含皖系殘部、國民軍、晉系、川軍、滇系、湘系與地方在野；孫中山、郭松齡、鄧鏗、段芝貴、倪嗣沖、馮國璋、蔡鍔、秋瑾、孫烈臣等民國14年後未出現人物已刪除，黃埔1-6期學生90人不在初始名單、北伐誓師後才加入），第二幕1937-1941國軍177人＋日軍30人＋美軍陳納德飛虎隊，第三幕1942-1945國軍158人（1942年前殉國、病逝或被俘者如張自忠、謝晉元、葉挺不含）＋日軍30人＋美軍10將領（僅中國戰區：史迪威、陳納德、魏德邁、索爾登、羅伯特·麥克盧爾、杜立德、博特納、梅里爾、斯特拉特邁耶、斯科特）；八路軍、新四軍為國軍編制一併計入，已故、退役、幽禁、投敵偽政權或未任軍職者不可用，階段外將領不出現、圖鑑同步、存檔遷移不突破。日軍與美軍將領均AI繪製頭像，且僅列中國戰區出場將領（日軍為華北／華中／華南派遣軍與關東軍30人，太平洋與東南亞戰區將領不列）。部隊帶兵量：北伐步兵師12000人（北伐時期無裝甲兵，裝甲部隊抗戰時期才成軍，杜聿明、邱清泉、戴安瀾等第二、三幕才為裝甲兵）；抗戰步兵師10000人、精銳德械師12000人（第二幕國軍）、精銳美械師15000人（第三幕國軍與美軍）；騎兵8000人、砲兵3000人、裝甲兵2000人（僅抗戰幕）、航空兵飛機10架。日軍帶兵量統一師團20000人（騎兵比照師團）、砲兵5000人、裝甲兵7000人、航空兵飛機10架。征兵補充至帶兵量上限，戰鬥損耗依兵種單位計算（航空損耗以架計）。各階段依原作期程結束：第一幕北伐至1937年7月七七事變，仍未完成全國統一以失敗論（統一則勝利，連貫模式進入抗戰）；第二幕抗戰前期至1941年12月珍珠港事件，撐到即勝利；第三幕抗戰後期至1945年8月日本投降，保有15省以上勝利、收復34省提前勝利。畫面上方顯示期限剩餘月份，剩12/6/3/1個月時提醒。俘虜處置：戰勝後敗方將領有機率被俘（部隊潰滅機率較高）；北伐時期可決定釋放（回敵方）、登用（加入我方，忠誠約60）或槍斃（移除）；抗戰時期俘虜日軍將領只能直接槍斃，無釋放或登用。</p>`);
 // ===== 開局流程 =====
 let selAct=0;
 $$("#scrTitle .act[data-act]").forEach(b=>b.onclick=()=>{SETUP={chain:false,humans:null};selAct=+b.dataset.act;$("#actName").textContent=ACTS[selAct].name;
@@ -998,7 +1002,7 @@ $("#btnHelp").onclick=()=>help();
 $("#btnDex").onclick=()=>showDex();
 $("#btnEvents").onclick=()=>showEvents();
 $("#btnLoad").onclick=()=>loadMenu();
-$("#btnContinue").onclick=()=>{try{let d=JSON.parse(localStorage.getItem("dashidaiwar_auto"));if(!d)throw 0;G=d;G.eventsDone=G.eventsDone||[];G.eventLog=G.eventLog||[];G.startMonths=G.startMonths||(G.year*12+G.month);migrateRemoved();migrateTroops();ensureLeaders();migrateHuangpu();migrateForeign();applyWarRules();clampTroops();selProv=G.provs.findIndex(p=>p.owner==G.player);show("scrGame");$("#endMonth").classList.remove("hidden");renderAll()}catch(e){alert("尚無進度，請開新遊戲。")}};
+$("#btnContinue").onclick=()=>{try{let d=JSON.parse(localStorage.getItem("dashidaiwar_auto"));if(!d)throw 0;G=d;G.eventsDone=G.eventsDone||[];G.eventLog=G.eventLog||[];G.startMonths=G.startMonths||(G.year*12+G.month);migrateRemoved();migrateTroops();ensureLeaders();migrateHuangpu();migrateForeign();applyWarRules();applyTroopEra();clampTroops();selProv=G.provs.findIndex(p=>p.owner==G.player);show("scrGame");$("#endMonth").classList.remove("hidden");renderAll()}catch(e){alert("尚無進度，請開新遊戲。")}};
 let deferredPrompt=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
 $("#btnInstall").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt()}else alert("請用瀏覽器選單「加入主畫面」安裝，連網開一次完成離線快取。")};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
