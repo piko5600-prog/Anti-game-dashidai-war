@@ -166,6 +166,12 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 #bside .bcmds button{padding:7px 0;font-size:11px;letter-spacing:0}
 #bside .blegend{border-top:none;padding-top:1px;font-size:10px;line-height:1.35;white-space:nowrap;overflow-x:auto}
 @media(max-width:370px){#bside .bcmds button{font-size:10px}#bside .bcell{font-size:9.5px}}
+/* v23 德式鋼盔+兵種圖示 */
+.unitbox{pointer-events:auto;cursor:pointer}
+.hex .helm{width:clamp(28px,8.4vw,38px);height:auto;display:block;margin:1px auto 0;filter:drop-shadow(0 2px 1px #0009)}
+.unitbox:active .helm{transform:scale(1.12)}
+.modal{z-index:60}
+.unitbox .nm{white-space:nowrap;max-width:none;width:max-content}
 </style></head><body>
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="endMonth" class="hidden">結束本月▶</button></div>
 
@@ -177,7 +183,7 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 <button class="act" id="btnHotseat">多人同機・2-4人<small>同機輪流下令，勢力任選，戰場攻守雙方輪流操作</small></button>
 <div class="grid2"><label class="small">難度<select id="selDiff" style="width:100%;padding:9px"><option value="0.7">簡單</option><option value="1" selected>普通</option><option value="1.35">困難</option></select></label><label class="small">自訂開局資金<select id="selGold" style="width:100%;padding:9px"><option value="0.6">拮据</option><option value="1" selected>標準</option><option value="2">富裕</option></select></label></div>
 <div class="grid2"><button id="btnContinue">繼續進度</button><button id="btnLoad">讀取存檔</button><button id="btnHelp">玩法說明</button><button id="btnDex">將領圖鑑</button><button id="btnInstall">安裝離線版</button><button id="btnEvents">歷史事件</button></div>
-<p class="small">275位將領＋日軍30將領，專屬技能、歷史事件、結局評級、將領圖鑑。36省、13項資源、內政15指令、戰棋軍人公仔、原作風格地形戰場。第三期：連貫模式、多人同機、航空兵種、難度與自訂開局。各階段將領名單鎖定，抗戰幕只有國軍／日軍／美軍，只能選國軍。</p></section>
+<p class="small">275位將領＋日軍30將領，專屬技能、歷史事件、結局評級、將領圖鑑。36省、13項資源、內政15指令、戰棋德式鋼盔圖示、原作風格地形戰場。第三期：連貫模式、多人同機、航空兵種、難度與自訂開局。各階段將領名單鎖定，抗戰幕只有國軍／日軍／美軍，只能選國軍。</p></section>
 
 <section id="scrLeader" class="screen hidden"><h1 style="font-size:22px">選擇勢力領袖</h1><div class="sub" id="actName"></div><div class="grid2" id="leaders"></div><button id="backTitle" style="width:100%;margin-top:10px">返回</button></section>
 
@@ -267,6 +273,25 @@ function dollSVG(g,big){
  <circle cx="17" cy="13" r="1.1" fill="#222"/><circle cx="23" cy="13" r="1.1" fill="#222"/>
  <path d="M17 17 q3 2 6 0" stroke="#a55" fill="none" stroke-width="1.2"/></svg>`;
 }
+
+// ===== v23: 戰場德式鋼盔+兵種圖示(攻紅守綠,照原作) =====
+function troopIcon(t){
+ if(t=="guard")return `<path d="M31 19 l1.8 3.6 4 .6 -2.9 2.8 .7 4 -3.6-1.9 -3.6 1.9 .7-4 -2.9-2.8 4-.6Z" fill="#c9a227" stroke="#7a5a00" stroke-width=".7"/>`;
+ if(t=="cavalry")return `<path d="M27 30 a4.5 4.5 0 1 1 8 0" fill="none" stroke="#5a3a10" stroke-width="2.4"/><circle cx="27.5" cy="30" r="1" fill="#5a3a10"/><circle cx="34.5" cy="30" r="1" fill="#5a3a10"/>`;
+ if(t=="artillery")return `<circle cx="28" cy="29" r="3" fill="none" stroke="#333" stroke-width="1.8"/><path d="M28 29 L36 21" stroke="#2f4f2f" stroke-width="3" stroke-linecap="round"/>`;
+ if(t=="armored")return `<rect x="25" y="27" width="12" height="4.5" rx="2.2" fill="#4a5d23"/><rect x="28.5" y="23.5" width="6" height="3.6" rx="1.2" fill="#5d732e"/><path d="M34 25 L38 24" stroke="#333" stroke-width="1.6"/>`;
+ if(t=="aviation")return `<path d="M31 19 L33 26 L37 29 L37 31 L33 29.6 L33 32 L34.6 33.4 L34.6 34.6 L31 33.8 L27.4 34.6 L27.4 33.4 L29 32 L29 29.6 L25 31 L25 29 L29 26Z" fill="#3a6ea8"/>`;
+ return `<path d="M26 31 L35 21" stroke="#5a3a10" stroke-width="2.6" stroke-linecap="round"/><path d="M33.5 20 L36.5 18.5" stroke="#888" stroke-width="1.6"/><path d="M27 28 l-1.6 3" stroke="#5a3a10" stroke-width="2"/>`;
+}
+function helmetSVG(g,side){
+ let main=side=="atk"?"#c0392b":"#2e8b3a",dark=side=="atk"?"#7e1f14":"#175c22",light=side=="atk"?"#e8735f":"#57b867";
+ return `<svg class="helm" viewBox="0 0 40 36" aria-label="${g.name}德式鋼盔"><path d="M8 22 C8 11 13 4 20 4 C27 4 32 11 32 22 L36.5 27 C37.5 28.4 36.6 30 34.8 30 L5.2 30 C3.4 30 2.5 28.4 3.5 27Z" fill="${main}" stroke="${dark}" stroke-width="1.6"/><path d="M11 20 C11.5 12 15 7 20 6.4" fill="none" stroke="${light}" stroke-width="2.6" stroke-linecap="round"/><path d="M8.5 23.5 L31.5 23.5" stroke="${dark}" stroke-width="1.4" opacity=".55"/><circle cx="31" cy="26" r="8.6" fill="#fff8dc" stroke="${dark}" stroke-width="1.6"/>${troopIcon(g.troop)}</svg>`;
+}
+window.unitClick=(ev,x,y)=>{ev.stopPropagation();if(!B||B.over)return;let mySide=B.hot?B.curSide:(B.side=="atk"?"atk":"def");
+ let u=B.units.find(u=>u.x==x&&u.y==y&&u.g.troops>0);if(!u)return;
+ if(u.side!=mySide&&B.sel&&B.sel.side==mySide&&hexDist(B.sel,u)<=rangeOf(B.sel)){attack(B.sel,u);return}
+ if(u.side==mySide){B.sel=u;renderBattle()}
+ modal(`<h3>${u.side=="atk"?"攻方":"守方"}・${u.g.name}（${troopName(u.g)}）將領資訊</h3>`+genTable([u.g]));};
 // ===== 第二期: 專屬技能(由tactic文案實裝效果) =====
 function skillOf(g){
  let t=g.tactic||"",name=(t.split("：")[0]||"專屬戰術").slice(0,12);
@@ -626,13 +651,13 @@ function renderBattle(){
    let c=B.cells[y*10+x],u=B.units.find(u=>u.x==x&&u.y==y&&u.g.troops>0);
    let cls="hex";let reach=B.sel?reachable(B.sel):{};if(B.sel&&!u&&reach[x+","+y]!==undefined&&(x!=B.sel.x||y!=B.sel.y))cls+=" move";if(B.sel&&u&&u.side!=mySide&&hexDist(B.sel,u)<=rangeOf(B.sel))cls+=" atk";
    let img=(window.TERRAIN_IMG||{})[c.t];let held=c.city&&B.units.some(v=>v.side=="atk"&&v.x==x&&v.y==y&&v.g.troops>0);
-   return `<div class="${cls}" style="background:${TERRAIN[c.t][3]}${img?`;background-image:url(${img})`:""}" onclick="hexClick(${x},${y})" title="${c.city?c.cityName+(c.capital?"(省會)":""):TERRAIN[c.t][0]}">${u?`<div class="unitbox">${dollSVG(u.g)}<div class="nm" style="background:${faction(u.g.fac).color}">${u.g.name} ${fmt(u.g.troops)}${u.g.troop=="aviation"?"架":""}</div></div>`:""}${c.city?`<div class="citytag ${c.capital?"cap":""} ${held?"held":""}">${c.capital?"★":""}${c.cityName}</div>`:""}</div>`}).join("")}</div>`).join("")}</div>
+   return `<div class="${cls}" style="background:${TERRAIN[c.t][3]}${img?`;background-image:url(${img})`:""}" onclick="hexClick(${x},${y})" title="${c.city?c.cityName+(c.capital?"(省會)":""):TERRAIN[c.t][0]}">${u?`<div class="unitbox" onclick="unitClick(event,${x},${y})" title="點鋼盔看${u.g.name}資訊">${helmetSVG(u.g,u.side)}<div class="nm" style="background:${u.side=="atk"?"#a01616":"#175c22"}">${u.g.name} ${fmt(u.g.troops)}${u.g.troop=="aviation"?"架":""}</div></div>`:""}${c.city?`<div class="citytag ${c.capital?"cap":""} ${held?"held":""}">${c.capital?"★":""}${c.cityName}</div>`:""}</div>`}).join("")}</div>`).join("")}</div>
  <aside id="bside"><div class="bhead"><div class="bprov">${pv.name}省[${B.to+1}] ${G.year}年${G.month}月${B.turn}日</div>
  <div class="bvs">${faction(B.atkFac).leader} <span class="atkword">攻擊</span> ${faction(B.defFac).leader}</div>
  <div class="bdir">攻方自${B.atkDir||"西"}側進入・守方集結★${B.capitalName||""}週邊</div></div>
  <div class="bstats2">${(()=>{let fw=n=>n>=10000?(n/10000).toFixed(1)+"萬":fmt(n);return [["單位數",atkU.length,defU.length],["士兵數",fw(atkSold),fw(defSold)],["飛機",atkAir+"架",defAir+"架"],["黃金",fw(apv.gold),fw(pv.gold)],["糧食",fw(apv.food),fw(pv.food)],["彈藥",fw(apv.ammo),fw(pv.ammo)],["燃料",fw(apv.fuel),fw(pv.fuel)]]})().map(r=>`<div class="bcell"><span class="cl">${r[0]}</span><span class="cv"><b>${r[1]}</b>/${r[2]}</span></div>`).join("")}</div>
  <div class="bmid"><div class="bsel">${B.sel?B.sel.g.name:faction(mySide=="atk"?B.atkFac:B.defFac).leader}</div>
- <div id="binfo">${B.sel?`${B.sel.g.name}（${troopName(B.sel.g)}）${troopsLabel(B.sel.g)} 機動力${B.sel.mp}・${skillLabel(B.sel.g)} — 點空格移動、點敵軍攻擊`:"點我方部隊下令"}</div></div>
+ <div id="binfo">${B.sel?`${B.sel.g.name}（${troopName(B.sel.g)}）${troopsLabel(B.sel.g)} 機動力${B.sel.mp}・${skillLabel(B.sel.g)} — 點空格移動、點敵軍攻擊`:"點我方鋼盔下令・點任一鋼盔/兵種圖示看將領資訊"}</div></div>
  <div class="bcmds"><button onclick="bCmd('move')">〈1〉移動</button><button onclick="bCmd('attack')">〈2〉攻擊</button><button onclick="bCmd('retreat')">〈3〉撤退</button><button onclick="bCmd('garrison')">〈4〉駐軍</button><button onclick="bCmd('inspect')">〈5〉查閱</button><button onclick="endBattleTurn()">結束回合▶</button></div>
  <div class="blegend">🌊${B.geoRn||"河流"}耗7　🛤${B.geoLn?B.geoLn.replace(/線/g,"")+"耗1":"民國時期無鐵路"}　⛰山地禁行　★城市${heldCities}/${totalCities}已佔</div></aside>`;
 }
@@ -927,7 +952,7 @@ window.dexDetail=id=>{let g=dexPool().find(x=>x.id==id);if(!g)return;let k=skill
  <div class="res" style="margin-top:10px">${[["帶兵能力",g.cmd],["政治手腕",g.pol],["武力",g.val],["魅力",g.cha],["忠誠",g.loyalty],["經驗",g.exp],["兵力／上限",g.troop=="aviation"?g.troops+"／10架":fmt(g.troops)+"／"+fmt(troopCap(g))+"人"],["攻擊力",g.atk],["武裝",g.arm],["戰技",g.skill],["體力",g.stamina],["士氣",g.morale]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div>
  <div class="evt" style="margin-top:10px"><b>【專屬技能】${k.name}</b><div class="small" style="line-height:1.7">${k.desc}<br>實裝效果：${skillLabel(g)}</div></div>
  <button style="width:100%;margin-top:10px" onclick="renderDex()">返回圖鑑</button>`)};
-window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔軍校學生將領90人於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在隊伍、圖鑑不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍史實將領呈現）；各階段將領名單鎖定：第一幕北伐名單267人（初期將領依1926年史實派系分配：國民革命軍、奉系、五省聯軍、直系、國民軍、晉系、川軍、滇系與地方勢力；孫中山、郭松齡、鄧鏗、段芝貴、倪嗣沖、馮國璋、蔡鍔、秋瑾等民國14年後未出現人物已刪除，黃埔學生90人北伐誓師後加入），第二幕1937-1941國軍177人＋日軍30人＋美軍陳納德飛虎隊，第三幕1942-1945國軍158人（1942年前殉國、病逝或被俘者如張自忠、謝晉元、葉挺不含）＋日軍30人＋美軍10將領（僅中國戰區：史迪威、陳納德、魏德邁、索爾登、羅伯特·麥克盧爾、杜立德、博特納、梅里爾、斯特拉特邁耶、斯科特）；八路軍、新四軍為國軍編制一併計入，已故、退役、幽禁、投敵偽政權或未任軍職者不可用，階段外將領不出現、圖鑑同步、存檔遷移不突破。日軍與美軍將領均AI繪製頭像，且僅列中國戰區出場將領（日軍為華北／華中／華南派遣軍與關東軍30人，太平洋與東南亞戰區將領不列）。部隊帶兵量：北伐步兵師12000人；抗戰步兵師10000人、精銳德械師12000人（第二幕國軍）、精銳美械師15000人（第三幕國軍與美軍）；騎兵8000人、砲兵3000人、裝甲兵2000人、航空兵飛機10架。日軍帶兵量統一師團20000人（騎兵比照師團）、砲兵5000人、裝甲兵7000人、航空兵飛機10架。征兵補充至帶兵量上限，戰鬥損耗依兵種單位計算（航空損耗以架計）。各階段依原作期程結束：第一幕北伐至1937年7月七七事變，仍未完成全國統一以失敗論（統一則勝利，連貫模式進入抗戰）；第二幕抗戰前期至1941年12月珍珠港事件，撐到即勝利；第三幕抗戰後期至1945年8月日本投降，保有15省以上勝利、收復34省提前勝利。畫面上方顯示期限剩餘月份，剩12/6/3/1個月時提醒。俘虜處置：戰勝後敗方將領有機率被俘（部隊潰滅機率較高）；北伐時期可決定釋放（回敵方）、登用（加入我方，忠誠約60）或槍斃（移除）；抗戰時期俘虜日軍將領只能直接槍斃，無釋放或登用。</p>`);
+window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點鋼盔/兵種圖示看將領資訊（極機密將領表）、點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔軍校學生將領90人於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在隊伍、圖鑑不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍史實將領呈現）；各階段將領名單鎖定：第一幕北伐名單267人（初期將領依1926年史實派系分配：國民革命軍、奉系、五省聯軍、直系、國民軍、晉系、川軍、滇系與地方勢力；孫中山、郭松齡、鄧鏗、段芝貴、倪嗣沖、馮國璋、蔡鍔、秋瑾等民國14年後未出現人物已刪除，黃埔學生90人北伐誓師後加入），第二幕1937-1941國軍177人＋日軍30人＋美軍陳納德飛虎隊，第三幕1942-1945國軍158人（1942年前殉國、病逝或被俘者如張自忠、謝晉元、葉挺不含）＋日軍30人＋美軍10將領（僅中國戰區：史迪威、陳納德、魏德邁、索爾登、羅伯特·麥克盧爾、杜立德、博特納、梅里爾、斯特拉特邁耶、斯科特）；八路軍、新四軍為國軍編制一併計入，已故、退役、幽禁、投敵偽政權或未任軍職者不可用，階段外將領不出現、圖鑑同步、存檔遷移不突破。日軍與美軍將領均AI繪製頭像，且僅列中國戰區出場將領（日軍為華北／華中／華南派遣軍與關東軍30人，太平洋與東南亞戰區將領不列）。部隊帶兵量：北伐步兵師12000人；抗戰步兵師10000人、精銳德械師12000人（第二幕國軍）、精銳美械師15000人（第三幕國軍與美軍）；騎兵8000人、砲兵3000人、裝甲兵2000人、航空兵飛機10架。日軍帶兵量統一師團20000人（騎兵比照師團）、砲兵5000人、裝甲兵7000人、航空兵飛機10架。征兵補充至帶兵量上限，戰鬥損耗依兵種單位計算（航空損耗以架計）。各階段依原作期程結束：第一幕北伐至1937年7月七七事變，仍未完成全國統一以失敗論（統一則勝利，連貫模式進入抗戰）；第二幕抗戰前期至1941年12月珍珠港事件，撐到即勝利；第三幕抗戰後期至1945年8月日本投降，保有15省以上勝利、收復34省提前勝利。畫面上方顯示期限剩餘月份，剩12/6/3/1個月時提醒。俘虜處置：戰勝後敗方將領有機率被俘（部隊潰滅機率較高）；北伐時期可決定釋放（回敵方）、登用（加入我方，忠誠約60）或槍斃（移除）；抗戰時期俘虜日軍將領只能直接槍斃，無釋放或登用。</p>`);
 // ===== 開局流程 =====
 let selAct=0;
 $$("#scrTitle .act[data-act]").forEach(b=>b.onclick=()=>{SETUP={chain:false,humans:null};selAct=+b.dataset.act;$("#actName").textContent=ACTS[selAct].name;
