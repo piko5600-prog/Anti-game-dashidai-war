@@ -119,7 +119,7 @@ body{background:#efe0ae;color:#3a2410}
 <button class="act" id="btnHotseat">多人同機・2-4人<small>同機輪流下令，勢力任選，戰場攻守雙方輪流操作</small></button>
 <div class="grid2"><label class="small">難度<select id="selDiff" style="width:100%;padding:9px"><option value="0.7">簡單</option><option value="1" selected>普通</option><option value="1.35">困難</option></select></label><label class="small">自訂開局資金<select id="selGold" style="width:100%;padding:9px"><option value="0.6">拮据</option><option value="1" selected>標準</option><option value="2">富裕</option></select></label></div>
 <div class="grid2"><button id="btnContinue">繼續進度</button><button id="btnLoad">讀取存檔</button><button id="btnHelp">玩法說明</button><button id="btnDex">將領圖鑑</button><button id="btnInstall">安裝離線版</button><button id="btnEvents">歷史事件</button></div>
-<p class="small">275位將領＋日軍30將領，專屬技能、歷史事件、結局評級、將領圖鑑。36省、13項資源、內政15指令、戰棋軍人公仔、原作風格地形戰場。第三期：連貫模式、多人同機、航空兵種、難度與自訂開局。抗戰幕只有國軍／日軍／美軍，只能選國軍，將領限1937-1945真實任職者。</p></section>
+<p class="small">275位將領＋日軍30將領，專屬技能、歷史事件、結局評級、將領圖鑑。36省、13項資源、內政15指令、戰棋軍人公仔、原作風格地形戰場。第三期：連貫模式、多人同機、航空兵種、難度與自訂開局。各階段將領名單鎖定，抗戰幕只有國軍／日軍／美軍，只能選國軍。</p></section>
 
 <section id="scrLeader" class="screen hidden"><h1 style="font-size:22px">選擇勢力領袖</h1><div class="sub" id="actName"></div><div class="grid2" id="leaders"></div><button id="backTitle" style="width:100%;margin-top:10px">返回</button></section>
 
@@ -151,6 +151,14 @@ const FACTIONS=[
 const ACTS=[{name:"第一幕・北伐時期",y:1926,m:6},{name:"第二幕・抗戰前期",y:1937,m:7},{name:"第三幕・抗戰後期",y:1941,m:12}];
 const WAR_EXCLUDE=new Set(["吳佩孚", "曹錕", "孫傳芳", "齊燮元", "蕭耀南", "彭壽莘", "盧香亭", "靳雲鶚", "張作霖", "張學良", "郭松齡", "楊宇霆", "張作相", "吳俊陞", "張宗昌", "段祺瑞", "徐樹錚", "盧永祥", "趙戴文", "孫中山", "蔣先雲", "王爾琢", "許繼慎", "蔡申熙", "盧德銘", "唐澍", "周逸群", "伍中豪", "段德昌", "陶鑄", "鄧演達", "惲代英", "蕭楚女", "熊雄", "陳銘樞", "陳濟棠", "譚延闓", "陳炯明", "許崇智", "鄧鏗", "金漢鼎", "范石生", "吉鴻昌", "劉郁芬", "李鳴鐘", "鄭大章", "過之綱", "姜登選", "韓麟春", "湯玉麟", "王永江", "汲金純", "李景林", "孫烈臣", "張景惠", "褚玉璞", "畢庶澄", "榮臻", "胡毓坤", "闞朝璽", "高維嶽", "丁超", "劉翼飛", "常蔭槐", "邢士廉", "井岳秀", "段芝貴", "靳雲鵬", "曲同豐", "張敬堯", "倪嗣沖", "陳樹藩", "吳光新", "鄭士琦", "何豐林", "臧致平", "馮國璋", "王占元", "陳光遠", "蔡成勳", "王承斌", "董政國", "周蔭人", "孟昭月", "鄭俊彥", "白寶山", "王懷慶", "寇英傑", "劉鎮華", "蔡鍔", "唐繼堯", "陸榮廷", "林虎", "劉存厚", "馬仲英", "楊增新", "秋瑾", "李明瑞"]); // 1937-45未任國軍:已故/退役/幽禁/投敵偽政權/未任軍職,抗戰幕不可用
 function warOk(g){return !WAR_EXCLUDE.has(g.name)}
+const ACT3_EXCLUDE=new Set(["趙登禹","佟麟閣","黃梅興","朱耀華","饒國華","朱培德","韓復榘","劉湘","王銘章","王德林","李生達","張自忠","宋哲元","石友三","謝晉元","袁國平","張蔭梧","葉挺","鄭作民"]); // 1942年前殉國/病逝/被俘囚禁,第三幕(1942-45)名單不含
+function warOkAct(name,act){if(WAR_EXCLUDE.has(name))return false;if(act==2&&ACT3_EXCLUDE.has(name))return false;return true}
+const USA_GENS=[["史迪威","中緬印戰區美軍司令・四星上將","guard",92,"史迪威公路：補給糧食+25%"],["陳納德","飛虎隊創辦人・第十四航空隊司令","aviation",90,"飛虎隊：航空攻擊+30%"],["麥克阿瑟","西南太平洋盟軍總司令・五星上將","guard",95,"跳島戰術：全軍攻擊+28%"],["尼米茲","太平洋艦隊司令・五星上將","artillery",93,"太平洋艦隊：炮擊防禦+25%"],["艾森豪","盟軍遠征軍最高統帥・五星上將","guard",94,"霸王行動：士氣威望+25%"],["巴頓","第三軍團司令・裝甲名將","armored",93,"巴頓鐵騎：裝甲攻擊+30%"],["馬歇爾","美國陸軍參謀長・五星上將","infantry",92,"馬歇爾計畫：軍費援助+25%"],["哈爾西","第三艦隊司令・五星上將","artillery",90,"公牛哈爾西：炮擊攻擊+26%"],["斯普魯恩斯","第五艦隊司令・上將","artillery",91,"中途島決策：防禦+26%"],["李梅","第二十一轟炸機司令部司令","aviation",89,"戰略轟炸：航空攻擊+28%"]];
+function usaForAct(act){return act==1?USA_GENS.filter(u=>u[0]=="陳納德"):act==2?USA_GENS:[]} // 第二幕1937-41僅陳納德飛虎隊援華,第三幕美軍10將領
+function addUsaGens(){if(!G||G.act==0)return;let want=usaForAct(G.act).map(u=>u[0]);
+ G.gens=G.gens.filter(g=>g.fac!="usa"||want.includes(g.name));
+ usaForAct(G.act).forEach((u,k)=>{if(G.gens.some(g=>g.name==u[0]))return;
+  G.gens.push({name:u[0],era:u[1],faction:"usa",cmd:u[3],val:88,str:85,pol:80,cha:88,troop:u[2],tactic:u[4],id:2000+USA_GENS.findIndex(x=>x[0]==u[0]),fac:"usa",prov:-1,alive:true,joined:true,loyalty:100,exp:60,troops:Math.round(TROOP[u[2]][1]*.8),atk:85,arm:15,skill:80,stamina:95,morale:95})})}
 const TROOP={infantry:["步兵",20000],guard:["精銳步兵",20000],cavalry:["騎兵",10000],artillery:["炮兵",2000],armored:["裝甲",200],aviation:["航空",100]};
 let G=null, selProv=0, portraits={}, SETUP={chain:false,humans:null};
 function rangeOf(u){return u.g.troop=="aviation"?4:u.g.troop=="artillery"?3:1}
@@ -210,9 +218,9 @@ function migrateForeign(){if(!G||G.act!=0)return;
 function applyWarRules(){if(!G||G.act==0)return;
  G.player="nra";G.humans=["nra"];G.humanIdx=0;
  G.provs.forEach(p=>{if(p.owner!="japan")p.owner="nra"});
- G.gens=(G.gens||[]).filter(g=>g.fac=="japan"||warOk(g));
+ G.gens=(G.gens||[]).filter(g=>g.fac=="japan"||g.fac=="usa"||warOkAct(g.name,G.act));addUsaGens();
  let owned=G.provs.filter(p=>p.owner=="nra");
- G.gens.forEach((g,k)=>{if(g.fac!="japan"){g.fac="nra";g.joined=true;if(!owned.some(p=>p.i==g.prov))g.prov=owned[k%owned.length].i}});
+ G.gens.forEach((g,k)=>{if(g.fac!="japan"&&g.fac!="usa"){g.fac="nra";g.joined=true;if(!owned.some(p=>p.i==g.prov))g.prov=owned[k%owned.length].i}});
  G.provs.forEach(p=>{let gs=provGens(p.i).filter(g=>g.fac==p.owner).sort((a,b)=>b.pol-a.pol);if(gs[0])p.governor=gs[0].name});
  if(G.truce)Object.keys(G.truce).forEach(k=>{if(k!="japan")delete G.truce[k]})}
 function migrateHuangpu(){if(!G||G.act!=0)return;
@@ -249,18 +257,19 @@ function newGame(act,facId){if(act>0){facId="nra";SETUP.humans=null}
   if(act==0){g.joined=false;g.fac="nra";g.prov=PROV.findIndex(p=>p[0]=="廣東")}
   else{g.joined=true;g.fac="nra";let owned=G.provs.filter(p=>p.owner=="nra");if(owned.length)g.prov=owned[k%owned.length].i}});
  if(act>0){ // 國軍可用將領只有1937-1945真實任職者177人
-  G.gens=G.gens.filter(g=>warOk(g));
+  G.gens=G.gens.filter(g=>warOkAct(g.name,act));
   let owned=G.provs.filter(p=>p.owner=="nra");
   G.gens.forEach((g,k)=>{g.fac="nra";g.joined=true;if(!owned.some(p=>p.i==g.prov))g.prov=owned[k%owned.length].i});}
  // 日軍將領(新創30人)
  if(act>0){let jp=["岡村寧次","板垣征四郎","土肥原賢二","松井石根","畑俊六","杉山元","寺內壽一","山下奉文","本間雅晴","今村均","阿南惟幾","牛島滿","栗林忠道","石原莞爾","東條英機","梅津美治郎","河邊正三","西尾壽造","多田駿","香月清司","磯谷廉介","中島今朝吾","柳川平助","谷壽夫","朝香宮鳩彥","山田乙三","本庄繁","菱刈隆","小磯國昭","後宮淳"];
   jp.forEach((n,k)=>{let owned=G.provs.filter(p=>p.owner=="japan");G.gens.push({name:n,era:"日本陸軍將領",faction:"japan",cmd:ri(80,96),val:ri(75,92),str:80,pol:60,cha:60,troop:["infantry","armored","artillery","aviation"][k%4],tactic:["華北治安戰：守城防禦+25%","閃電進攻：全軍攻擊+28%","特務謀略：士氣威壓+20%","華中派遣：攻擊+24%","長期作戰：補給糧食+20%"][k%5],id:1000+k,fac:"japan",prov:owned[k%owned.length].i,alive:true,loyalty:100,exp:50,troops:Math.round(TROOP[["infantry","armored","artillery","aviation"][k%4]][1]*.9),atk:ri(70,95),arm:act==1?14:11,skill:ri(65,85),stamina:95,morale:92})});}
+ if(act>0)addUsaGens();
  // 每省至少1名守將
  G.provs.forEach(p=>{if(!provGens(p.i).some(g=>g.fac==p.owner)){let cand=G.gens.filter(g=>g.fac==p.owner&&g.joined!==false&&provGens(g.prov).length>2)[0]||(act==0?G.gens.filter(g=>g.fac=="local"&&g.joined!==false)[0]:null);if(cand){cand.prov=p.i;cand.fac=p.owner}}});
  G.provs.forEach(p=>{let gs=provGens(p.i).sort((a,b)=>b.pol-a.pol);p.governor=gs[0]?gs[0].name:"—"});
  G.provs.filter(p=>p.owner==facId).forEach(p=>{p.gold=Math.round(p.gold*G.goldMult);p.food=Math.round(p.food*G.goldMult)});G.cmds=cmdLimit(); selProv=G.provs.findIndex(p=>p.owner==facId);
  show("scrGame");$("#endMonth").classList.remove("hidden");renderAll();
- log(act>0?`【${ACTS[act].name}】抗戰開始，只有國軍、日軍與美軍盟軍三方，玩家固定國軍（蔣中正），國軍可用將領為1937-1945真實任職者${G.gens.filter(g=>g.fac=="nra").length}人，美軍以盟軍美援呈現。目標：${act==1?"撐到1941年12月":"收復失地至1945年8月"}。點省份下令。`:`【${ACTS[act].name}】${faction(facId).leader} 就任，目標：${act==0?"統一全國36省":act==1?"撐到1941年12月":"收復失地至1945年8月"}。點省份下令。`);
+ log(act>0?`【${ACTS[act].name}】抗戰開始，只有國軍、日軍與美軍盟軍三方，玩家固定國軍（蔣中正），國軍可用將領為${act==1?"1937-1941":"1942-1945"}真實任職者${G.gens.filter(g=>g.fac=="nra").length}人，日軍30將領，美軍盟軍將領${G.gens.filter(g=>g.fac=="usa").length}人。目標：${act==1?"撐到1941年12月":"收復失地至1945年8月"}。點省份下令。`:`【${ACTS[act].name}】${faction(facId).leader} 就任，目標：${act==0?"統一全國36省":act==1?"撐到1941年12月":"收復失地至1945年8月"}。點省份下令。`);
  saveAuto();checkEvents();
 }
 function cmdLimit(){return clamp(3+Math.floor(G.provs.filter(p=>p.owner==G.player).length/3),3,12)}
@@ -663,8 +672,8 @@ window.showDex=()=>{dexShown=30;if(dexFilter=="japan"&&!(G&&G.act>0))dexFilter="
 function renderDex(){
  let pool=dexPool().filter(g=>g.alive!==false);
  let list=pool.filter(g=>(dexFilter=="all"||g.fac==dexFilter||g.troop==dexFilter)&&(!dexQuery||g.name.includes(dexQuery)));
- let facs=(G&&G.act>0)?[["all","全部"],["nra","國軍"],["japan","日軍"]]:[["all","全部"],["nra","國民革命軍"],["feng","奉系"],["wu","直系"],["yan","晉系"]];facs=facs.concat([["infantry","步兵"],["cavalry","騎兵"],["artillery","炮兵"],["armored","裝甲"],["aviation","航空"],["guard","精銳"]]);
- modal(`<h3>📖 將領圖鑑（共${pool.length}人${G&&G.act>0?'：國軍1937-1945將領'+pool.filter(g=>g.fac=='nra').length+'人＋日軍'+pool.filter(g=>g.fac=='japan').length+'人，美軍盟軍無將領名單以美援呈現':''}）</h3>
+ let facs=(G&&G.act>0)?[["all","全部"],["nra","國軍"],["japan","日軍"],["usa","美軍"]]:[["all","全部"],["nra","國民革命軍"],["feng","奉系"],["wu","直系"],["yan","晉系"]];facs=facs.concat([["infantry","步兵"],["cavalry","騎兵"],["artillery","炮兵"],["armored","裝甲"],["aviation","航空"],["guard","精銳"]]);
+ modal(`<h3>📖 將領圖鑑（共${pool.length}人${G&&G.act>0?'：國軍'+(G.act==1?'1937-1941':'1942-1945')+'將領'+pool.filter(g=>g.fac=='nra').length+'人＋日軍'+pool.filter(g=>g.fac=='japan').length+'人，美軍盟軍將領'+pool.filter(g=>g.fac=='usa').length+'人':''}）</h3>
  <input id="dexSearch" placeholder="搜尋將領姓名…" value="${dexQuery}">
  <div class="filters">${facs.map(f=>`<button class="${dexFilter==f[0]?"on":""}" onclick="dexSet('${f[0]}')">${f[1]}</button>`).join("")}</div>
  <div class="dexgrid">${list.slice(0,dexShown).map(g=>`<button class="dexcard" onclick="dexDetail(${g.id})">${imgTag(g.name,'port',g)}<div><b>${g.name}</b></div><div class="small">${TROOP[g.troop][0]}・帶兵${g.cmd}</div><div class="small">${skillOf(g).name}</div></button>`).join("")||'<p class="small">查無將領</p>'}</div>
@@ -679,14 +688,14 @@ window.dexDetail=id=>{let g=dexPool().find(x=>x.id==id);if(!g)return;let k=skill
  <div class="res" style="margin-top:10px">${[["帶兵能力",g.cmd],["政治手腕",g.pol],["武力",g.val],["魅力",g.cha],["忠誠",g.loyalty],["經驗",g.exp],["士兵數",fmt(g.troops)],["攻擊力",g.atk],["武裝",g.arm],["戰技",g.skill],["體力",g.stamina],["士氣",g.morale]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div>
  <div class="evt" style="margin-top:10px"><b>【專屬技能】${k.name}</b><div class="small" style="line-height:1.7">${k.desc}<br>實裝效果：${skillLabel(g)}</div></div>
  <button style="width:100%;margin-top:10px" onclick="renderDex()">返回圖鑑</button>`)};
-window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔軍校學生將領90人於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在隊伍、圖鑑不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍以美援呈現、無將領名單不自創）；國軍可用將領只有1937-1945真實任職者177人（八路軍、新四軍為國軍編制一併計入），已故、退役、幽禁、投敵偽政權或未任軍職者不可用、圖鑑不顯示，第三幕比照。</p>`);
+window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔軍校學生將領90人於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在隊伍、圖鑑不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍史實將領呈現）；各階段將領名單鎖定：第一幕北伐名單275人（黃埔學生90人北伐誓師後加入），第二幕1937-1941國軍177人＋日軍30人＋美軍陳納德飛虎隊，第三幕1942-1945國軍158人（1942年前殉國、病逝或被俘者如張自忠、謝晉元、葉挺不含）＋日軍30人＋美軍10將領（史迪威、陳納德、麥克阿瑟、尼米茲、艾森豪、巴頓、馬歇爾、哈爾西、斯普魯恩斯、李梅）；八路軍、新四軍為國軍編制一併計入，已故、退役、幽禁、投敵偽政權或未任軍職者不可用，階段外將領不出現、圖鑑同步、存檔遷移不突破。日軍與美軍將領均AI繪製頭像。</p>`);
 // ===== 開局流程 =====
 let selAct=0;
 $$("#scrTitle .act[data-act]").forEach(b=>b.onclick=()=>{SETUP={chain:false,humans:null};selAct=+b.dataset.act;$("#actName").textContent=ACTS[selAct].name;
  if(selAct>0){$("#actName").textContent=ACTS[selAct].name+"・只有國軍／日軍／美軍，只能選國軍";
-  $("#leaders").innerHTML=`<button class="leader" data-f="nra">${imgTag("蔣中正",'port')}<span><b>蔣中正</b><br><span class="small">國軍・玩家固定・1937-1945將領177人</span></span></button>
-  <button class="leader" disabled style="opacity:.55">${imgTag("日軍",'port')}<span><b>日軍</b><br><span class="small">敵軍・AI操作・不可選</span></span></button>
-  <button class="leader" disabled style="opacity:.55"><span class="port" style="display:inline-flex;align-items:center;justify-content:center;font-size:20px">美</span><span><b>美軍</b><br><span class="small">盟軍・美援支援・不可選</span></span></button>`;
+  $("#leaders").innerHTML=`<button class="leader" data-f="nra">${imgTag("蔣中正",'port')}<span><b>蔣中正</b><br><span class="small">國軍・玩家固定・${selAct==1?"1937-1941將領177人":"1942-1945將領158人"}</span></span></button>
+  <button class="leader" disabled style="opacity:.55">${imgTag("岡村寧次",'port')}<span><b>日軍</b><br><span class="small">敵軍・AI操作・30將領・不可選</span></span></button>
+  <button class="leader" disabled style="opacity:.55">${imgTag(selAct==1?"陳納德":"史迪威",'port')}<span><b>美軍</b><br><span class="small">盟軍・${selAct==1?"陳納德飛虎隊援華":"美軍10將領"}・不可選</span></span></button>`;
   $$("#leaders .leader[data-f]").forEach(x=>x.onclick=()=>newGame(selAct,x.dataset.f));}
  else{let list=FACTIONS.slice(0,10);
   $("#leaders").innerHTML=list.map(f=>`<button class="leader" data-f="${f.id}">${imgTag(f.leader,'port')}<span><b>${f.leader}</b><br><span class="small">${f.name}・${f.home}</span></span></button>`).join("");
