@@ -2,7 +2,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#1a120b;color:#f5e6c8;max-width:520px;margin:auto;min-height:100dvh}
 button{font:inherit;cursor:pointer;border:1px solid #c9a227;background:#3a2410;color:#ffe9b0;border-radius:10px;padding:9px 6px}button:active{transform:scale(.97)}button:disabled{opacity:.4}
 .top{display:flex;gap:6px;align-items:center;padding:8px;background:linear-gradient(#6b1a1a,#3d0f0f);border-bottom:2px solid #c9a227;position:sticky;top:0;z-index:5}
-.top b{font-size:17px}.pill{background:#0008;border:1px solid #c9a227;border-radius:99px;padding:3px 9px;font-size:13px;white-space:nowrap}
+.top b{font-size:17px;white-space:nowrap;flex:0 0 auto}#endMonth{white-space:nowrap;flex:0 0 auto}.pill{background:#0008;border:1px solid #c9a227;border-radius:99px;padding:3px 9px;font-size:13px;white-space:nowrap}
 .screen{padding:10px}.hidden{display:none!important}
 h1{text-align:center;color:#ffd75e;margin:14px 0 4px;font-size:30px;letter-spacing:2px}.sub{text-align:center;color:#d8c08a;margin-bottom:14px}
 .act{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;background:linear-gradient(135deg,#7a1f1f,#40200c);font-size:18px}.act small{display:block;color:#e8d5a0;font-size:13px;margin-top:4px}
@@ -21,7 +21,7 @@ h1{text-align:center;color:#ffd75e;margin:14px 0 4px;font-size:30px;letter-spaci
 .hex.move{filter:brightness(1.7)}.hex.atk{filter:brightness(1.4) hue-rotate(-40deg)}
 .unit{width:34px;height:34px;border-radius:50%;border:3px solid #fff;object-fit:cover;background:#864}.unitbox{text-align:center;font-size:9px;color:#fff;text-shadow:0 1px 2px #000;line-height:1}
 .bbar{display:flex;gap:6px;padding:8px;background:#2a1a0d;flex-wrap:wrap}.bbar button{flex:1}
-@media(max-width:380px){#map{height:390px}.prov{font-size:10px;min-width:34px}.cmds button{font-size:12px}}
+@media(max-width:430px){#cmdPill{display:none}.top{gap:4px;padding:6px}.top b{font-size:15px}.pill{font-size:11.5px;padding:2px 7px}#endMonth{font-size:12px;padding:6px 8px}}@media(max-width:380px){.top{gap:4px;padding:6px}.top b{font-size:14px;white-space:nowrap}.pill{font-size:11px;padding:2px 6px}#endMonth{font-size:12px;padding:6px 8px;white-space:nowrap}#cmdPill{display:none}#map{height:390px}.prov{font-size:10px;min-width:34px}.cmds button{font-size:12px}}
 
 /* 原作版型重製 v2 */
 body{background:#efe0ae;color:#3a2410}
@@ -148,10 +148,10 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="endMonth" class="hidden">結束本月▶</button></div>
 
 <section id="scrTitle" class="screen"><h1>大時代的故事</h1><div class="sub">戰棋版・民國軍閥爭霸（1992 漢堂原作重製）</div>
-<button class="act" data-act="0">第一幕・北伐時期<small>1926年6月整軍・7月誓師北伐 — 10勢力任選，統一全國</small></button>
-<button class="act" data-act="1">第二幕・抗戰前期<small>1937年7月 七七盧溝橋事變 — 以空間換時間，撐到珍珠港</small></button>
-<button class="act" data-act="2">第三幕・抗戰後期<small>1941年12月 日軍偷襲珍珠港 — 美援到來，收復失地</small></button>
-<button class="act" id="btnChain">連貫模式・北伐→抗戰<small>1926北伐統一後連貫進入抗戰前期、後期，版圖將領資源繼承</small></button>
+<button class="act" data-act="0">第一幕・北伐時期<small>1926年6月整軍・7月誓師北伐 — 10勢力任選，1937年7月七七事變前統一全國，逾期未統一以失敗論</small></button>
+<button class="act" data-act="1">第二幕・抗戰前期<small>1937年7月 七七盧溝橋事變 — 以空間換時間，撐到1941年12月珍珠港事件</small></button>
+<button class="act" data-act="2">第三幕・抗戰後期<small>1941年12月 日軍偷襲珍珠港 — 美援到來，1945年8月日本投降前收復失地</small></button>
+<button class="act" id="btnChain">連貫模式・北伐→抗戰<small>1926北伐須於1937年7月七七事變前統一，連貫進入抗戰前期、後期，版圖將領資源繼承</small></button>
 <button class="act" id="btnHotseat">多人同機・2-4人<small>同機輪流下令，勢力任選，戰場攻守雙方輪流操作</small></button>
 <div class="grid2"><label class="small">難度<select id="selDiff" style="width:100%;padding:9px"><option value="0.7">簡單</option><option value="1" selected>普通</option><option value="1.35">困難</option></select></label><label class="small">自訂開局資金<select id="selGold" style="width:100%;padding:9px"><option value="0.6">拮据</option><option value="1" selected>標準</option><option value="2">富裕</option></select></label></div>
 <div class="grid2"><button id="btnContinue">繼續進度</button><button id="btnLoad">讀取存檔</button><button id="btnHelp">玩法說明</button><button id="btnDex">將領圖鑑</button><button id="btnInstall">安裝離線版</button><button id="btnEvents">歷史事件</button></div>
@@ -185,6 +185,11 @@ const FACTIONS=[
 {id:"japan",leader:"日軍",name:"日軍",color:"#922b21",home:"台灣",provs:[]},
 {id:"usa",leader:"美軍",name:"美軍盟軍",color:"#556b2f",home:"美援",provs:[]}];
 const ACTS=[{name:"第一幕・北伐時期",y:1926,m:6},{name:"第二幕・抗戰前期",y:1937,m:7},{name:"第三幕・抗戰後期",y:1941,m:12}];
+// 原作三幕期程: 北伐至1937/7七七事變(未統一失敗)/抗戰前期至1941/12珍珠港/抗戰後期至1945/8日本投降
+const ACT_END=[{y:1937,m:7,label:"七七事變"},{y:1941,m:12,label:"珍珠港事件"},{y:1945,m:8,label:"日本投降"}];
+function actDeadline(){return ACT_END[G.act]}
+function monthsLeft(){let e=actDeadline();return (e.y*12+e.m)-(G.year*12+G.month)}
+function pastDeadline(){return monthsLeft()<=0}
 const WAR_EXCLUDE=new Set(["吳佩孚", "曹錕", "孫傳芳", "齊燮元", "蕭耀南", "彭壽莘", "盧香亭", "靳雲鶚", "張作霖", "張學良", "郭松齡", "楊宇霆", "張作相", "吳俊陞", "張宗昌", "段祺瑞", "徐樹錚", "盧永祥", "趙戴文", "孫中山", "蔣先雲", "王爾琢", "許繼慎", "蔡申熙", "盧德銘", "唐澍", "周逸群", "伍中豪", "段德昌", "陶鑄", "鄧演達", "惲代英", "蕭楚女", "熊雄", "陳銘樞", "陳濟棠", "譚延闓", "陳炯明", "許崇智", "鄧鏗", "金漢鼎", "范石生", "吉鴻昌", "劉郁芬", "李鳴鐘", "鄭大章", "過之綱", "姜登選", "韓麟春", "湯玉麟", "王永江", "汲金純", "李景林", "孫烈臣", "張景惠", "褚玉璞", "畢庶澄", "榮臻", "胡毓坤", "闞朝璽", "高維嶽", "丁超", "劉翼飛", "常蔭槐", "邢士廉", "井岳秀", "段芝貴", "靳雲鵬", "曲同豐", "張敬堯", "倪嗣沖", "陳樹藩", "吳光新", "鄭士琦", "何豐林", "臧致平", "馮國璋", "王占元", "陳光遠", "蔡成勳", "王承斌", "董政國", "周蔭人", "孟昭月", "鄭俊彥", "白寶山", "王懷慶", "寇英傑", "劉鎮華", "蔡鍔", "唐繼堯", "陸榮廷", "林虎", "劉存厚", "馬仲英", "楊增新", "秋瑾", "李明瑞"]); // 1937-45未任國軍:已故/退役/幽禁/投敵偽政權/未任軍職,抗戰幕不可用
 function warOk(g){return !WAR_EXCLUDE.has(g.name)}
 const ACT3_EXCLUDE=new Set(["趙登禹","佟麟閣","黃梅興","朱耀華","饒國華","朱培德","韓復榘","劉湘","王銘章","王德林","李生達","張自忠","宋哲元","石友三","謝晉元","袁國平","張蔭梧","葉挺","鄭作民"]); // 1942年前殉國/病逝/被俘囚禁,第三幕(1942-45)名單不含
@@ -337,13 +342,13 @@ function newGame(act,facId){if(act>0){facId="nra";SETUP.humans=null}
  G.provs.forEach(p=>{let gs=provGens(p.i).sort((a,b)=>b.pol-a.pol);p.governor=gs[0]?gs[0].name:"—"});
  G.provs.filter(p=>p.owner==facId).forEach(p=>{p.gold=Math.round(p.gold*G.goldMult);p.food=Math.round(p.food*G.goldMult)});G.cmds=cmdLimit(); selProv=G.provs.findIndex(p=>p.owner==facId);
  show("scrGame");$("#endMonth").classList.remove("hidden");renderAll();
- log(act>0?`【${ACTS[act].name}】抗戰開始，只有國軍、日軍與美軍盟軍三方，玩家固定國軍（蔣中正），國軍可用將領為${act==1?"1937-1941":"1942-1945"}真實任職者${G.gens.filter(g=>g.fac=="nra").length}人，日軍30將領，美軍盟軍將領${G.gens.filter(g=>g.fac=="usa").length}人。目標：${act==1?"撐到1941年12月":"收復失地至1945年8月"}。點省份下令。`:`【${ACTS[act].name}】${faction(facId).leader} 就任，目標：${act==0?"統一全國36省":act==1?"撐到1941年12月":"收復失地至1945年8月"}。點省份下令。`);
+ log(act>0?`【${ACTS[act].name}】抗戰開始，只有國軍、日軍與美軍盟軍三方，玩家固定國軍（蔣中正），國軍可用將領為${act==1?"1937-1941":"1942-1945"}真實任職者${G.gens.filter(g=>g.fac=="nra").length}人，日軍30將領，美軍盟軍將領${G.gens.filter(g=>g.fac=="usa").length}人。目標：${act==1?"撐到1941年12月":"收復失地至1945年8月"}。點省份下令。`:`【${ACTS[act].name}】${faction(facId).leader} 就任，目標：${act==0?"1937年7月七七事變前統一全國36省，逾期未統一以失敗論":act==1?"撐到1941年12月珍珠港事件":"收復失地，1945年8月日本投降時保有15省以上"}。點省份下令。`);
  saveAuto();checkEvents();
 }
 function cmdLimit(){return clamp(3+Math.floor(G.provs.filter(p=>p.owner==G.player).length/3),3,12)}
 function show(id){["scrTitle","scrLeader","scrGame"].forEach(s=>$("#"+s).classList.toggle("hidden",s!=id))}
 function renderAll(){
- $("#datePill").textContent=`民國${G.year-1911}年${G.month}月・${faction(G.player).name}`;
+ $("#datePill").textContent=`民國${G.year-1911}年${G.month}月・${actDeadline().label}剩${Math.max(0,monthsLeft())}月`;$("#datePill").title=faction(G.player).name+"・期限"+actDeadline().y+"年"+actDeadline().m+"月"+actDeadline().label;
  $("#cmdPill").textContent=`指令數 ${G.cmds}`;
  let map=$("#map");if(window.CHINA_MAP)map.style.backgroundImage=`url(${window.CHINA_MAP})`;map.innerHTML="";
  G.provs.forEach((p,i)=>{let b=document.createElement("button");b.className="prov"+(i==selProv?" sel":"");b.style.left=PROV[i][1]+"%";b.style.top=PROV[i][2]+"%";b.style.background=faction(p.owner).color;
@@ -357,7 +362,7 @@ function renderAll(){
  $("#cmdCount").textContent="指令數："+G.cmds;$("#cmds").innerHTML=CMDS.map((c,i)=>`<button data-cmd="${i}">${i+1}.${c}</button>`).join("");
  $$("#cmds button").forEach(b=>b.onclick=()=>doCmd(+b.dataset.cmd));
 }
-function modal(html){$("#sheet").innerHTML=html+`<button style="width:100%;margin-top:12px" onclick="closeModal()">關閉</button>`;$("#modal").classList.remove("hidden")}
+function modal(html,noClose){$("#sheet").innerHTML=html+(noClose?"":`<button style="width:100%;margin-top:12px" onclick="closeModal()">關閉</button>`);$("#modal").classList.remove("hidden")}
 function closeModal(){$("#modal").classList.add("hidden")}
 function spend(n){if(G.cmds<n){alert("本月指令數不足，請結束本月。");return false}G.cmds-=n;return true}
 function ownProv(){if(G.provs[selProv].owner!=G.player){alert("此省非我方領地，只能查閱或軍事行動。");return false}return true}
@@ -617,17 +622,54 @@ function checkBattleEnd(){
  if(!defAlive||citiesHeld)endBattle(true);
  else if(!atkAlive)endBattle(false);
 }
+// ===== 俘虜處置: 北伐可釋放/登用/槍斃, 抗戰俘虜日軍只能直接槍斃 =====
+let captureQueue=[],captureWinner=null,captureProv=0;
+function captureChance(g){let c=g.troops<=0?.7:.45;if(g.loyalty<50)c+=.15;if(g.name==(faction(g.fac)||{}).leader)c-=.2;return clamp(c,.1,.9)}
+function retreatGen(g,fac,fromProv){let nb=neighbors(fromProv).find(i=>G.provs[i].owner==fac);g.prov=nb!==undefined?nb:fromProv;g.morale=clamp(g.morale-10,0,100)}
+function processCaptures(){
+ if(!captureQueue.length){renderAll();checkVictory();saveAuto();return}
+ let g=captureQueue[0],war=G.act>0;
+ let btns=war?`<button style="width:100%;background:#a01616;color:#fff" onclick="captureDecide('execute')">🔫 直接槍斃（抗戰時期只能槍斃）</button>`
+ :`<div class="grid2" style="margin-top:10px"><button onclick="captureDecide('release')">🕊️ 釋放</button><button onclick="captureDecide('recruit')">🤝 登用</button></div><button style="width:100%;margin-top:8px;background:#a01616;color:#fff" onclick="captureDecide('execute')">🔫 槍斃</button>`;
+ modal(`<div class="evt" style="text-align:center"><h2 style="color:#a01616">⛓️ 俘虜將領</h2>${imgTag(g.name,'port',g)}<h3 style="margin:4px">${g.name}</h3><div class="small">${(faction(g.fac)||{}).name}・${troopName(g)}・帶兵能力${g.cmd}・忠誠${g.loyalty}</div><p style="line-height:1.8">${war?"抗戰時期俘虜日軍將領，只能直接槍斃，無釋放或登用。":"北伐時期俘虜敵對勢力將領，請決定釋放、登用或槍斃。登用後忠誠約60，釋放將回敵方勢力。"}</p>${btns}<div class="small" style="margin-top:8px">待處置俘虜 ${captureQueue.length} 人</div></div>`,true);
+}
+window.captureDecide=how=>{
+ let g=captureQueue.shift();if(!g)return;
+ if(G.act>0)how="execute"; // 抗戰只能槍斃,強制
+ if(how=="execute"){g.alive=false;g.troops=0;log(`🔫 俘虜將領 ${g.name} 已槍斃。`)}
+ else if(how=="recruit"){let oldFac=g.fac;g.fac=captureWinner;g.loyalty=ri(55,70);g.prov=captureProv;g.troops=Math.max(g.troops,Math.round(troopCap(g)*.3));g.morale=clamp(g.morale-5,0,100);log(`🤝 登用俘虜將領 ${g.name}（原${faction(oldFac).name}），忠誠${g.loyalty}。`)}
+ else{let oldFac=g.fac;retreatGen(g,oldFac,captureProv);g.loyalty=clamp(g.loyalty+5,0,100);log(`🕊️ 釋放俘虜將領 ${g.name}，已回${faction(oldFac).name}。`)}
+ closeModal();processCaptures();
+};
 function endBattle(atkWin,retreat){
  if(B.over)return;B.over=true;$("#battle").classList.add("hidden");
- let to=G.provs[B.to];
- if(atkWin){let old=to.owner;to.owner=B.atkFac;to.loyal=clamp(to.loyal-8,0,100);
+ let to=G.provs[B.to],winnerFac=atkWin?B.atkFac:B.defFac,loserFac=atkWin?B.defFac:B.atkFac,loserSide=atkWin?"def":"atk";
+ if(atkWin){to.owner=B.atkFac;to.loyal=clamp(to.loyal-8,0,100);
   B.units.filter(u=>u.side=="atk"&&u.g.troops>0).forEach(u=>u.g.prov=B.to);
-  // 收編守將
-  provGens(B.to).filter(g=>g.fac==old).forEach(g=>{if(G.act==0&&Math.random()<.5){g.fac=B.atkFac;g.loyalty=60;log(`收編將領 ${g.name}`)}else{g.prov=neighbors(B.to).find(i=>G.provs[i].owner==old)??B.to}});
   log(`⚔️ ${faction(B.atkFac).name}攻佔${to.name}省！`);
  }else{log(`⚔️ ${faction(B.atkFac).name}進攻${to.name}省${retreat?"撤退":"失敗"}。`);
   B.units.filter(u=>u.side=="def"&&u.g.troops>0).forEach(u=>u.g.prov=B.to);}
- B=null;renderAll();checkVictory();saveAuto();
+ // 俘虜判定: 敗方參戰將領(撤退方不俘虜)
+ let captured=[];
+ if(!retreat){
+  let losers=[...new Set(B.units.filter(u=>u.side==loserSide).map(u=>u.g))].filter(g=>g.alive&&g.fac==loserFac);
+  // 攻方勝時,省內未參戰守將一併判定
+  if(atkWin)provGens(B.to).filter(g=>g.fac==loserFac&&g.alive&&!losers.includes(g)).forEach(g=>losers.push(g));
+  losers.forEach(g=>{
+   if(Math.random()<captureChance(g))captured.push(g);
+   else if(atkWin)retreatGen(g,loserFac,B.to); // 未被俘守將撤退
+  });
+ }
+ let humanWinner=(G.humans||[G.player]).includes(winnerFac);
+ B=null;
+ if(captured.length&&humanWinner){captureQueue=captured;captureWinner=winnerFac;captureProv=to.i;renderAll();processCaptures();return}
+ // AI勝方自動處置: 北伐半數登用其餘釋放撤退, 抗戰直接槍斃
+ captured.forEach(g=>{
+  if(G.act>0){g.alive=false;g.troops=0;log(`🔫 ${faction(winnerFac).name}俘虜日軍將領 ${g.name}，直接槍斃。`)}
+  else if(Math.random()<.5){g.fac=winnerFac;g.loyalty=60;g.prov=to.i;log(`收編將領 ${g.name}`)}
+  else retreatGen(g,loserFac,to.i);
+ });
+ renderAll();checkVictory();saveAuto();
 }
 // ===== 月結算與AI =====
 function monthSettle(){
@@ -665,7 +707,9 @@ function aiTurn(){
     if((G.humans||[G.player]).includes(G.provs[to].owner)){G.player=G.provs[to].owner;alert(`⚠️ ${faction(f).name}進攻我方${G.provs[to].name}省！`);startBattle(from,to,"def");return true}
     // AI對AI自動結算
     let a=provGens(from).reduce((s,g)=>s+g.troops*troopPower(g),0)*rnd(.8,1.2),d=provGens(to).reduce((s,g)=>s+g.troops*troopPower(g),0)*rnd(.9,1.3);
-    if(a>d&&provGens(from).length){let old=G.provs[to].owner;G.provs[to].owner=f;provGens(from).slice(0,3).forEach(g=>g.prov=to);log(`${faction(f).name}攻佔${faction(old).name}的${G.provs[to].name}省。`)}
+    if(a>d&&provGens(from).length){let old=G.provs[to].owner;G.provs[to].owner=f;provGens(from).slice(0,3).forEach(g=>g.prov=to);
+     provGens(to).filter(g=>g.fac==old&&g.alive).forEach(g=>{if(Math.random()<.45){if(G.act>0){g.alive=false;g.troops=0;log(`🔫 ${faction(f).name}俘虜日軍將領 ${g.name}，直接槍斃。`)}else if(Math.random()<.5){g.fac=f;g.loyalty=60;log(`收編將領 ${g.name}`)}else retreatGen(g,old,to)}else retreatGen(g,old,to)});
+     log(`${faction(f).name}攻佔${faction(old).name}的${G.provs[to].name}省。`)}
    }
   }
  }
@@ -681,6 +725,7 @@ $("#endMonth").onclick=()=>{
  G.month++;if(G.month>12){G.month=1;G.year++}
  G.humanIdx=0;if(G.humans&&G.humans.length)G.player=G.humans[0];G.cmds=cmdLimit();selProv=G.provs.findIndex(p=>p.owner==G.player);
  log(`—— 民國${G.year-1911}年${G.month}月 ——`);
+ {let left=monthsLeft();if([12,6,3,1].includes(left))log(`⏰ 期限提醒：距${actDeadline().label}（${actDeadline().y}年${actDeadline().m}月）只剩${left}個月${G.act==0?"，未完成全國統一將以失敗論":G.act==1?"，撐到珍珠港事件即勝利":"，日本投降時保有15省以上才算勝利"}！`)}
  renderAll();saveAuto();checkEvents();
  if(!aiTurn()){renderAll();checkVictory()}
 };
@@ -745,12 +790,20 @@ function continueChain(){
  log("連貫模式進入"+ACTS[next].name);
 }
 function checkVictory(){
+ if(!G||G.over)return;
  let mine=G.provs.filter(p=>p.owner==G.player).length;
- if(G.chain&&mine>0&&((G.act==0&&mine>=36)||(G.act==1&&G.year>=1941&&G.month>=12))){continueChain();return}
- if(mine==0){ending("勢力滅亡",false)}
- else if(G.act==0&&mine>=36){ending("🏆 統一全國！",true)}
- else if(G.act==1&&G.year>=1941&&G.month>=12){ending("🏆 撐到珍珠港事件！",true)}
- else if(G.act==2&&(mine>=34||(G.year>=1945&&G.month>=8))){ending("🏆 抗戰勝利！",true)}
+ if(mine==0){ending("勢力滅亡",false);return}
+ // 連貫: 北伐統一/抗戰前期撐到珍珠港才連貫下一幕,逾期未達以失敗論
+ if(G.chain&&((G.act==0&&mine>=36)||(G.act==1&&pastDeadline()))){continueChain();return}
+ if(G.act==0){
+  if(mine>=36)ending("🏆 統一全國！",true);
+  else if(pastDeadline())ending("💀 七七事變爆發，未完成全國統一——北伐失敗",false);
+ }else if(G.act==1){
+  if(pastDeadline())ending("🏆 撐到珍珠港事件！",true);
+ }else if(G.act==2){
+  if(mine>=34)ending("🏆 收復全國，抗戰勝利！",true);
+  else if(pastDeadline())ending(mine>=15?"🏆 日本投降，抗戰勝利！":"💀 日本投降，收復失地不足——抗戰失敗",mine>=15);
+ }
 }
 // ===== 存檔 =====
 function saveAuto(){try{G.troopVer=17;localStorage.setItem("dashidaiwar_auto",JSON.stringify(G))}catch(e){}}
@@ -787,7 +840,7 @@ window.dexDetail=id=>{let g=dexPool().find(x=>x.id==id);if(!g)return;let k=skill
  <div class="res" style="margin-top:10px">${[["帶兵能力",g.cmd],["政治手腕",g.pol],["武力",g.val],["魅力",g.cha],["忠誠",g.loyalty],["經驗",g.exp],["兵力／上限",g.troop=="aviation"?g.troops+"／10架":fmt(g.troops)+"／"+fmt(troopCap(g))+"人"],["攻擊力",g.atk],["武裝",g.arm],["戰技",g.skill],["體力",g.stamina],["士氣",g.morale]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div>
  <div class="evt" style="margin-top:10px"><b>【專屬技能】${k.name}</b><div class="small" style="line-height:1.7">${k.desc}<br>實裝效果：${skillLabel(g)}</div></div>
  <button style="width:100%;margin-top:10px" onclick="renderDex()">返回圖鑑</button>`)};
-window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔軍校學生將領90人於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在隊伍、圖鑑不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍史實將領呈現）；各階段將領名單鎖定：第一幕北伐名單267人（初期將領依1926年史實派系分配：國民革命軍、奉系、五省聯軍、直系、國民軍、晉系、川軍、滇系與地方勢力；孫中山、郭松齡、鄧鏗、段芝貴、倪嗣沖、馮國璋、蔡鍔、秋瑾等民國14年後未出現人物已刪除，黃埔學生90人北伐誓師後加入），第二幕1937-1941國軍177人＋日軍30人＋美軍陳納德飛虎隊，第三幕1942-1945國軍158人（1942年前殉國、病逝或被俘者如張自忠、謝晉元、葉挺不含）＋日軍30人＋美軍10將領（僅中國戰區：史迪威、陳納德、魏德邁、索爾登、羅伯特·麥克盧爾、杜立德、博特納、梅里爾、斯特拉特邁耶、斯科特）；八路軍、新四軍為國軍編制一併計入，已故、退役、幽禁、投敵偽政權或未任軍職者不可用，階段外將領不出現、圖鑑同步、存檔遷移不突破。日軍與美軍將領均AI繪製頭像，且僅列中國戰區出場將領（日軍為華北／華中／華南派遣軍與關東軍30人，太平洋與東南亞戰區將領不列）。部隊帶兵量：北伐步兵師12000人；抗戰步兵師10000人、精銳德械師12000人（第二幕國軍）、精銳美械師15000人（第三幕國軍與美軍）；騎兵8000人、砲兵3000人、裝甲兵2000人、航空兵飛機10架。日軍帶兵量統一師團20000人（騎兵比照師團）、砲兵5000人、裝甲兵7000人、航空兵飛機10架。征兵補充至帶兵量上限，戰鬥損耗依兵種單位計算（航空損耗以架計）。</p>`);
+window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效（第二、三幕）；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（隨階段顯示，日軍30人僅第二、三幕）。第三期：連貫模式（北伐統一後繼承版圖將領進入抗戰）、多人同機2-4人輪流下令與戰場攻守輪流操作、航空兵種（飛越山地河流耗1、射程4轟炸無反擊）、難度（AI侵略性）與自訂開局資金。北伐幕1926年6月整軍開局，黃埔軍校學生將領90人於7月「北伐誓師」宣布後才加入國民革命軍（事件前不在隊伍、圖鑑不露面）。日軍將領勢力與美援僅出現在第二幕抗戰前期與第三幕抗戰後期，第一幕北伐不出現、圖鑑不露面；連貫模式轉入抗戰時日軍才加入。第二、三幕抗戰開始後只有國軍、日軍、美軍三方，只能選國軍（玩家固定國軍，日軍AI，美軍盟軍史實將領呈現）；各階段將領名單鎖定：第一幕北伐名單267人（初期將領依1926年史實派系分配：國民革命軍、奉系、五省聯軍、直系、國民軍、晉系、川軍、滇系與地方勢力；孫中山、郭松齡、鄧鏗、段芝貴、倪嗣沖、馮國璋、蔡鍔、秋瑾等民國14年後未出現人物已刪除，黃埔學生90人北伐誓師後加入），第二幕1937-1941國軍177人＋日軍30人＋美軍陳納德飛虎隊，第三幕1942-1945國軍158人（1942年前殉國、病逝或被俘者如張自忠、謝晉元、葉挺不含）＋日軍30人＋美軍10將領（僅中國戰區：史迪威、陳納德、魏德邁、索爾登、羅伯特·麥克盧爾、杜立德、博特納、梅里爾、斯特拉特邁耶、斯科特）；八路軍、新四軍為國軍編制一併計入，已故、退役、幽禁、投敵偽政權或未任軍職者不可用，階段外將領不出現、圖鑑同步、存檔遷移不突破。日軍與美軍將領均AI繪製頭像，且僅列中國戰區出場將領（日軍為華北／華中／華南派遣軍與關東軍30人，太平洋與東南亞戰區將領不列）。部隊帶兵量：北伐步兵師12000人；抗戰步兵師10000人、精銳德械師12000人（第二幕國軍）、精銳美械師15000人（第三幕國軍與美軍）；騎兵8000人、砲兵3000人、裝甲兵2000人、航空兵飛機10架。日軍帶兵量統一師團20000人（騎兵比照師團）、砲兵5000人、裝甲兵7000人、航空兵飛機10架。征兵補充至帶兵量上限，戰鬥損耗依兵種單位計算（航空損耗以架計）。各階段依原作期程結束：第一幕北伐至1937年7月七七事變，仍未完成全國統一以失敗論（統一則勝利，連貫模式進入抗戰）；第二幕抗戰前期至1941年12月珍珠港事件，撐到即勝利；第三幕抗戰後期至1945年8月日本投降，保有15省以上勝利、收復34省提前勝利。畫面上方顯示期限剩餘月份，剩12/6/3/1個月時提醒。俘虜處置：戰勝後敗方將領有機率被俘（部隊潰滅機率較高）；北伐時期可決定釋放（回敵方）、登用（加入我方，忠誠約60）或槍斃（移除）；抗戰時期俘虜日軍將領只能直接槍斃，無釋放或登用。</p>`);
 // ===== 開局流程 =====
 let selAct=0;
 $$("#scrTitle .act[data-act]").forEach(b=>b.onclick=()=>{SETUP={chain:false,humans:null};selAct=+b.dataset.act;$("#actName").textContent=ACTS[selAct].name;
