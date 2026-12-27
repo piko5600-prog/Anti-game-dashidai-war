@@ -228,6 +228,8 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 .pickrow.sel{border-color:#a01616;background:#ffe9a8;box-shadow:0 0 0 2px #a0161655}
 .pickrow.sel .pickbox{background:#a01616;border-color:#a01616}
 .pickrow:not(.sel){opacity:.72}
+.pickfill{flex:0 0 auto;padding:9px 8px;font-size:13px;font-weight:bold;background:#075a5a;color:#fff;border-color:#075a5a}
+.pickfill:disabled{opacity:.35}
 </style></head><body>
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="sfxBtn" title="戰鬥音效開關" style="padding:6px 9px">🔊</button><button id="endMonth" class="hidden">結束本月▶</button></div>
 
@@ -636,10 +638,16 @@ window.closeModal=closeModal;
 window.moveGen=id=>{let nb=neighbors(selProv);modal(`<h3>調動至</h3>`+nb.map(i=>`<div class="row"><div class="grow">${G.provs[i].name}（${faction(G.provs[i].owner).name}）</div><button onclick="doMove(${id},${i})">前往</button></div>`).join(""))};
 window.doMove=(id,i)=>{if(!spend(1))return;let g=G.gens.find(x=>x.id==id);g.prov=i;if(G.provs[i].owner!=G.player&&g.fac==G.player){/* 進入敵省視為佔領空城 */if(!provGens(i).some(x=>x.fac!=G.player)){G.provs[i].owner=G.player;playSfx("city");log(`佔領${G.provs[i].name}省！`)}}closeModal();log(`${g.name}調動至${G.provs[i].name}。`);renderAll()};
 window.supply=i=>{if(!spend(1))return;let p=G.provs[selProv],q=G.provs[i];["gold","food","ammo"].forEach(k=>{let v=Math.floor(p[k]/4);p[k]-=v;q[k]+=v});closeModal();log(`運補至${q.name}完成。`);renderAll()};
-window.recruit=id=>{let g=G.gens.find(x=>x.id==id),p=G.provs[selProv],cap=troopCap(g),need=cap-g.troops;if(need<=0)return alert("已滿員（帶兵量上限"+fmt(cap)+troopUnit(g)+"）");
- let cost=Math.ceil(need*(g.troop=="aviation"?250:g.troop=="armored"?1.5:g.troop=="artillery"?.8:g.troop=="guard"?.25:.15));
- if(p.gold<cost||(g.troop!="aviation"&&p.pop<need/10000))return alert(`資源不足，需黃金${fmt(cost)}`);
- p.gold-=cost;g.troops=cap;g.morale=clamp(g.morale-5,0,100);log(`${g.name}（${troopName(g)}）補滿至${fmt(cap)}${troopUnit(g)}。`);doCmd(4);renderAll()};
+function replenishCost(g,need){return Math.ceil(need*(g.troop=="aviation"?120:g.troop=="armored"?.7:g.troop=="artillery"?.35:g.troop=="guard"?.1:.06))}
+function replenish(g,p){let cap=troopCap(g),need=cap-g.troops;if(need<=0)return{added:0,cost:0,cap};
+ let rate=g.troop=="aviation"?120:g.troop=="armored"?.7:g.troop=="artillery"?.35:g.troop=="guard"?.1:.06;
+ let byGold=Math.floor(p.gold/rate),byPop=g.troop=="aviation"?need:Math.floor(p.pop*10000);
+ let added=Math.max(0,Math.min(need,byGold,byPop));if(!added)return{added:0,cost:0,cap,need};
+ let cost=replenishCost(g,added);p.gold-=cost;if(g.troop!="aviation")p.pop=Math.max(0,p.pop-added/10000);
+ g.troops+=added;g.morale=clamp(g.morale-5,0,100);return{added,cost,cap,need}}
+window.recruit=id=>{let g=G.gens.find(x=>x.id==id),p=G.provs[selProv],r=replenish(g,p);
+ if(!r.added)return alert(r.need?`資源不足補兵（本省黃金${fmt(p.gold)}、人口${fmt(Math.round(p.pop))}萬）`:"已滿員（帶兵量上限"+fmt(r.cap)+troopUnit(g)+"）");
+ playSfx("recruit");log(`${g.name}（${troopName(g)}）調派補充+${fmt(r.added)}${troopUnit(g)}至${fmt(g.troops)}／上限${fmt(r.cap)}，耗黃金${fmt(r.cost)}。`);doCmd(4);renderAll()};
 window.develop=t=>{let p=G.provs[selProv],cost={food:800,mine:1000,arsenal:3000,city:5000}[t];if(p.gold<cost)return alert("黃金不足");if(!spend(1))return;p.gold-=cost;
  if(t=="food"){p.food+=8000;p.loyal=clamp(p.loyal+2,0,100)}if(t=="mine"){p.coal+=6000;p.iron+=6000}if(t=="arsenal")p.arsenal++;if(t=="city"){p.cities++;p.pop+=100}
  closeModal();log(`${p.name}開發完成。`);renderAll()};
@@ -667,22 +675,29 @@ function military(){
  modal(`<h3>軍事行動：進攻目標</h3>`+targets.map(i=>`<div class="row"><div class="grow"><b>${G.provs[i].name}省</b> ${faction(G.provs[i].owner).name}・守軍${fmt(provGens(i).filter(g=>g.troop!="aviation").reduce((a,g)=>a+g.troops,0))}人${provGens(i).some(g=>g.troop=="aviation")?"＋飛機"+provGens(i).filter(g=>g.troop=="aviation").reduce((a,g)=>a+g.troops,0)+"架":""}・資源城市${G.provs[i].cities}・戰場重要城市${(PROV_GEO[PROV[i][0]]||{cities:[]}).cities.length}（含省會，佔領全部獲勝）</div><button onclick="pickAttackers(${i})">進攻</button></div>`).join(""));
 }
 let pickSel=new Set(),pickTarget=null;
-window.pickAttackers=t=>{
+window.pickAttackers=(t,keepSel)=>{
  let gs=provGens(selProv).filter(g=>g.fac==G.player&&g.troops>0).sort((a,b)=>b.cmd-a.cmd);
  if(!gs.length)return alert("無可出征部隊");
- pickTarget=t;pickSel=new Set(gs.slice(0,10).map(g=>g.id));
- modal(`<div class="pickhead"><h3>出征部隊（最多10師，耗1指令）</h3><div class="small">點將領勾選／取消出戰・已選 <b id="pickCount">${pickSel.size}</b>／10 師</div></div>`
- +gs.map(g=>`<button type="button" class="pickrow${pickSel.has(g.id)?" sel":""}" data-pick="${g.id}" aria-pressed="${pickSel.has(g.id)}" onclick="togglePick(${g.id})"><span class="pickbox">${pickSel.has(g.id)?"✓":""}</span>${imgTag(g.name,'port',g)}<span class="grow"><span class="nm">${g.name}</span> <span class="small">${troopName(g)}・帶兵${g.cmd}・忠誠${g.loyalty}</span><div class="small">${troopsLabel(g)}・攻擊${g.atk}・士氣${g.morale}・${skillLabel(g)}</div></span></button>`).join("")
+ pickTarget=t;if(!keepSel)pickSel=new Set(gs.slice(0,10).map(g=>g.id));else pickSel=new Set([...pickSel].filter(id=>gs.some(g=>g.id==id)));
+ modal(`<div class="pickhead"><h3>出征部隊（最多10師，耗1指令）</h3><div class="small">點將領勾選／取消出戰・已選 <b id="pickCount">${pickSel.size}</b>／10 師・本省黃金${fmt(G.provs[selProv].gold)} <button type="button" class="pickfill" onclick="fillPicked()">一鍵補滿已選</button></div></div>`
+ +gs.map(g=>{let need=troopCap(g)-g.troops;return `<div class="pickrow${pickSel.has(g.id)?" sel":""}" data-pick="${g.id}" role="checkbox" aria-checked="${pickSel.has(g.id)}" onclick="togglePick(${g.id})"><span class="pickbox">${pickSel.has(g.id)?"✓":""}</span>${imgTag(g.name,'port',g)}<span class="grow"><span class="nm">${g.name}</span> <span class="small">${troopName(g)}・帶兵${g.cmd}・忠誠${g.loyalty}</span><div class="small">${troopsLabel(g)}・攻擊${g.atk}・士氣${g.morale}・${skillLabel(g)}</div></span><button type="button" class="pickfill" ${need<=0?"disabled":""} onclick="event.stopPropagation();fillOne(${g.id})">${need<=0?"滿員":"補兵<br>黃金"+fmt(replenishCost(g,need))}</button></div>`}).join("")
  +`<div class="pickfoot"><button type="button" onclick="closeModal()">取消</button><button type="button" id="pickGo" onclick="confirmPick()">出征 ${G.provs[t].name}省（<span id="pickGoCount">${pickSel.size}</span>師）</button></div>`,true);
 };
 window.togglePick=id=>{
  if(pickSel.has(id))pickSel.delete(id);
  else{if(pickSel.size>=10)return alert("最多出征10師，請先取消一位");pickSel.add(id)}
  let el=document.querySelector(`[data-pick="${id}"]`);
- if(el){el.classList.toggle("sel",pickSel.has(id));el.setAttribute("aria-pressed",pickSel.has(id));el.querySelector(".pickbox").textContent=pickSel.has(id)?"✓":""}
+ if(el){el.classList.toggle("sel",pickSel.has(id));el.setAttribute("aria-checked",pickSel.has(id));el.querySelector(".pickbox").textContent=pickSel.has(id)?"✓":""}
  let c=$("#pickCount"),gc=$("#pickGoCount");if(c)c.textContent=pickSel.size;if(gc)gc.textContent=pickSel.size;
  let go=$("#pickGo");if(go)go.disabled=!pickSel.size;
 };
+window.fillOne=id=>{let g=G.gens.find(x=>x.id==id),p=G.provs[selProv],r=replenish(g,p);
+ if(!r.added)return alert(r.need?`資源不足補兵（本省黃金${fmt(p.gold)}、人口${fmt(Math.round(p.pop))}萬）`:"已滿員");
+ playSfx("recruit");log(`${g.name}調派補充+${fmt(r.added)}${troopUnit(g)}至${fmt(g.troops)}／上限${fmt(r.cap)}，耗黃金${fmt(r.cost)}。`);renderAll();pickAttackers(pickTarget,true)};
+window.fillPicked=()=>{let p=G.provs[selProv],tot=0,cost=0,n=0;
+ [...pickSel].forEach(id=>{let g=G.gens.find(x=>x.id==id);if(!g)return;let r=replenish(g,p);if(r.added){tot+=r.added;cost+=r.cost;n++}});
+ if(!tot)return alert(`資源不足補兵（本省黃金${fmt(p.gold)}、人口${fmt(Math.round(p.pop))}萬）`);
+ playSfx("recruit");log(`出征部隊調派補充${n}師共+${fmt(tot)}人，耗黃金${fmt(cost)}。`);renderAll();pickAttackers(pickTarget,true)};
 window.confirmPick=()=>{
  if(!pickSel.size)return alert("請至少勾選一位出戰將領");
  startBattle(selProv,pickTarget,'atk',[...pickSel]);
