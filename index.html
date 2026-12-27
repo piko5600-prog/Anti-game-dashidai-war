@@ -170,6 +170,8 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 /* v23 德式鋼盔+兵種圖示 */
 .unitbox{pointer-events:auto;cursor:pointer}
 .hex .helm{width:clamp(33px,9.8vw,45px);height:auto;display:block;margin:1px auto 0;filter:drop-shadow(0 2px 1px #0009)}
+.hex .helm.artillery{width:clamp(40px,11.5vw,54px);position:relative;left:50%;transform:translateX(-50%)}
+.unitbox:active .helm.artillery{transform:translateX(-50%) scale(1.12)}
 .unitbox:active .helm{transform:scale(1.12)}
 .modal{z-index:60}
 .unitbox .nm{white-space:nowrap;max-width:none;width:max-content;font-size:7px!important;padding:0 2px!important;letter-spacing:-.3px}
@@ -368,12 +370,12 @@ function troopIcon(t){
  return `<path d="M26 31 L35 21" stroke="#5a3a10" stroke-width="2.6" stroke-linecap="round"/><path d="M33.5 20 L36.5 18.5" stroke="#888" stroke-width="1.6"/><path d="M27 28 l-1.6 3" stroke="#5a3a10" stroke-width="2"/>`;
 }
 function helmetSVG(g,side){
- // v31 AI繪製兵種圖示(紅攻綠守,units.js背景載入,未載入時SVG備援)
+ // v31 AI繪製兵種圖示(紅攻綠守,units.js背景載入,未載入時SVG備援);v32 砲兵改150mm榴彈砲造型(長炮管炮口制退器/炮盾/雙輪/分叉牽引臂)
  let ai=window.UNIT_ICONS&&UNIT_ICONS[side]&&UNIT_ICONS[side][g.troop];
- if(ai)return `<img class="helm" src="${ai}" alt="${g.name}${troopName(g)}圖示" draggable="false">`;
+ if(ai)return `<img class="helm ${g.troop}" src="${ai}" alt="${g.name}${troopName(g)}圖示" draggable="false">`;
  let main=side=="atk"?"#c0392b":"#2e8b3a",dark=side=="atk"?"#7e1f14":"#175c22",light=side=="atk"?"#e8735f":"#57b867";
  // v29 砲兵直接用火炮圖樣、航空兵直接用雙翼飛機圖樣取代鋼盔(紅綠攻守區分)
- if(g.troop=="artillery")return `<svg class="helm" viewBox="0 0 40 36" aria-label="${g.name}砲兵火炮"><path d="M14 24 L34 8 L37 11 L19 26Z" fill="${main}" stroke="${dark}" stroke-width="1.5"/><rect x="31" y="5" width="7" height="5" rx="1.5" transform="rotate(-38 34 7)" fill="${dark}"/><path d="M9 18 L17 16 L18 27 L10 28Z" fill="${light}" stroke="${dark}" stroke-width="1.5"/><path d="M13 27 L5 33 L8 34.5 L16 29Z" fill="${dark}"/><circle cx="15" cy="29" r="5.5" fill="#3a2a18" stroke="${dark}" stroke-width="1.6"/><circle cx="15" cy="29" r="2" fill="#c9a84a"/><path d="M15 24 L15 34 M10 29 L20 29 M11.5 25.5 L18.5 32.5 M18.5 25.5 L11.5 32.5" stroke="#c9a84a" stroke-width="1.1"/></svg>`;
+ if(g.troop=="artillery")return `<svg class="helm" viewBox="0 0 40 36" aria-label="${g.name}砲兵150榴彈砲"><path d="M14 24 L34 8 L37 11 L19 26Z" fill="${main}" stroke="${dark}" stroke-width="1.5"/><rect x="31" y="5" width="7" height="5" rx="1.5" transform="rotate(-38 34 7)" fill="${dark}"/><path d="M9 18 L17 16 L18 27 L10 28Z" fill="${light}" stroke="${dark}" stroke-width="1.5"/><path d="M13 27 L5 33 L8 34.5 L16 29Z" fill="${dark}"/><circle cx="15" cy="29" r="5.5" fill="#3a2a18" stroke="${dark}" stroke-width="1.6"/><circle cx="15" cy="29" r="2" fill="#c9a84a"/><path d="M15 24 L15 34 M10 29 L20 29 M11.5 25.5 L18.5 32.5 M18.5 25.5 L11.5 32.5" stroke="#c9a84a" stroke-width="1.1"/></svg>`;
  if(g.troop=="aviation")return `<svg class="helm" viewBox="0 0 40 36" aria-label="${g.name}航空雙翼機"><path d="M4 10 Q20 5 36 10 L35 14 Q20 10 5 14Z" fill="${main}" stroke="${dark}" stroke-width="1.4"/><path d="M7 21 Q20 17 33 21 L32 24.5 Q20 21.5 8 24.5Z" fill="${light}" stroke="${dark}" stroke-width="1.3"/><path d="M12 12 L13 21 M28 12 L27 21 M16 11 L17 20 M24 11 L23 20" stroke="${dark}" stroke-width="1.3"/><path d="M18 14 L22 14 L21 27 L19 27Z" fill="${dark}"/><path d="M14 29 L26 29 L23 25 L17 25Z" fill="${main}" stroke="${dark}" stroke-width="1.2"/><circle cx="20" cy="16.5" r="2.4" fill="#fff8dc" stroke="${dark}"/><path d="M20 29 L20 33" stroke="${dark}" stroke-width="2"/><circle cx="16.5" cy="33" r="1.8" fill="#333"/><circle cx="23.5" cy="33" r="1.8" fill="#333"/></svg>`;
  return `<svg class="helm" viewBox="0 0 40 36" aria-label="${g.name}德式鋼盔"><path d="M8 22 C8 11 13 4 20 4 C27 4 32 11 32 22 L36.5 27 C37.5 28.4 36.6 30 34.8 30 L5.2 30 C3.4 30 2.5 28.4 3.5 27Z" fill="${main}" stroke="${dark}" stroke-width="1.6"/><path d="M11 20 C11.5 12 15 7 20 6.4" fill="none" stroke="${light}" stroke-width="2.6" stroke-linecap="round"/><path d="M8.5 23.5 L31.5 23.5" stroke="${dark}" stroke-width="1.4" opacity=".55"/><circle cx="31" cy="26" r="8.6" fill="#fff8dc" stroke="${dark}" stroke-width="1.6"/>${troopIcon(g.troop)}</svg>`;
 }
