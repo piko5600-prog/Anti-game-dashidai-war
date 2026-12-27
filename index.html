@@ -92,7 +92,7 @@ body{background:#efe0ae;color:#3a2410}
 .hex{flex:1 1 0;width:auto;height:auto;margin:0;clip-path:none}
 .hex .doll{width:clamp(26px,8vw,40px);height:auto;max-height:66%}
 .unitbox .nm{font-size:8px}
-.citytag{bottom:2px}
+.citytag{bottom:2px;font-size:8px;padding:1px 2px;max-width:40px}.unitbox .nm{display:block;max-width:38px;white-space:normal;word-break:break-all;line-height:1.1;margin:0 auto}
 .legend{flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;padding:3px 6px;font-size:10px;white-space:nowrap}
 .legend span{padding:1px 6px;flex:0 0 auto}
 #binfo{flex:0 0 auto;padding:2px 8px!important;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -326,7 +326,7 @@ window.pickAttackers=t=>{
  if(!gs.length)return alert("無可出征部隊");
  modal(`<h3>出征部隊（最多10師，耗1指令）</h3>`+gs.map(g=>genRow(g)).join("")+`<button style="width:100%" onclick="startBattle(${selProv},${t},'atk')">出征 ${G.provs[t].name}省</button>`);
 };
-const TERRAIN={plain:["平原",3,0,"#57c81e"],hill:["丘陵",5,.15,"#6fce2a"],forest:["樹林",5,.2,"#2e8b3a"],mount:["山地",99,.3,"#5a7a9a"],water:["河流",7,-.1,"#19b8e8"],rail:["鐵路",1,0,"#57c81e"],city:["城市",3,.25,"#57c81e"],wall:["長城",5,.35,"#57c81e"],bridge:["橋樑",1,0,"#35c8e8"]};
+const TERRAIN={plain:["平原",3,0,"#57c81e"],hill:["丘陵",5,.15,"#c9a24a"],forest:["樹林",5,.2,"#2e8b3a"],mount:["山地",99,.3,"#5a7a9a"],water:["河流",7,-.1,"#19b8e8"],rail:["鐵路",1,0,"#57c81e"],city:["城市",3,.25,"#57c81e"],wall:["長城",5,.35,"#57c81e"],bridge:["橋樑",1,0,"#35c8e8"]};
 const CITIES={"黑龍江":["齊齊哈爾","佳木斯"],"嫩江":["齊齊哈爾","北安"],"興安":["海拉爾","滿洲里"],"松江":["哈爾濱","牡丹江"],"合江":["佳木斯","同江"],"吉林":["吉林","長春","延吉"],"遼北":["四平","遼源"],"安東":["通化","安東"],"遼寧":["瀋陽","大連","錦州"],"熱河":["承德","赤峰"],"察哈爾":["張家口","大同"],"綏遠":["歸綏","包頭"],"寧夏":["銀川","吳忠"],"甘肅":["蘭州","天水","酒泉"],"青海":["西寧","格爾木"],"新疆":["迪化","喀什","伊寧"],"西藏":["拉薩","日喀則"],"西康":["康定","雅安"],"四川":["成都","重慶","綿陽"],"雲南":["昆明","大理"],"貴州":["貴陽","遵義"],"廣西":["桂林","南寧","柳州"],"廣東":["廣州","汕頭","湛江"],"湖南":["長沙","衡陽","常德"],"湖北":["武昌","漢口","宜昌"],"江西":["南昌","九江","贛州"],"福建":["福州","廈門"],"浙江":["杭州","寧波","溫州"],"江蘇":["鎮江","南京","徐州"],"安徽":["安慶","合肥","蕪湖"],"河南":["開封","鄭州","洛陽"],"山東":["濟南","青島","煙台"],"河北":["保定","北平","天津"],"山西":["太原","大同","臨汾"],"陝西":["西安","寶雞","延安"],"台灣":["台北","台中","高雄"]};
 function seeded(seed){let a=seed*2654435761>>>0;return()=>{a=(a*1664525+1013904223)>>>0;return a/4294967296}}
 function hexNeighbors(x,y){let d=y%2?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]];return d.map(v=>[x+v[0],y+v[1]]).filter(v=>v[0]>=0&&v[0]<10&&v[1]>=0&&v[1]<8)}
@@ -345,21 +345,51 @@ function startBattle(from,to,side){
  let def=provGens(to).filter(g=>g.fac==defFac&&g.troops>0).sort((a,b)=>b.cmd-a.cmd).slice(0,10);
  // 六角戰場 10x8: 各省依地理主題種子生成(AI地形圖逐格對位)
  let base=PROV[to][6],cells=[],R=seeded(to*97+13);
- let riverX=4+Math.floor(R()*3), railY=2+Math.floor(R()*4);
- for(let y=0;y<8;y++)for(let x=0;x<10;x++){let t=base;let r=R();
-  if(x==riverX+((y>3&&R()<.5)?1:0))t="water";
-  else if(y==railY&&x>0&&x<9)t="rail";
-  else if(r<.30)t=base;else if(r<.52)t="plain";else if(r<.66)t="forest";else if(r<.84)t="hill";else if(r<.90)t="mount";else t="plain";
-  if((x<=1||x>=8)&&t=="mount")t="plain";
+ // v9: 依省地貌比例(山地型山多/平原型平原多),城市鐵路河流依省變化
+ const W={mount:[["mount",.30],["hill",.24],["forest",.16],["plain",.20],["water",0]],hill:[["hill",.30],["plain",.28],["forest",.18],["mount",.12]],forest:[["forest",.36],["plain",.26],["hill",.18],["mount",.08]],plain:[["plain",.50],["hill",.14],["forest",.14],["mount",.07]]}[base]||[["plain",.5],["hill",.2],["forest",.15],["mount",.08]];
+ for(let y=0;y<8;y++)for(let x=0;x<10;x++){let r=R(),t="plain",acc=0;for(let[tt,w]of W){acc+=w;if(r<acc){t=tt;break}}
   cells.push({x,y,t,city:false,cityName:"",capital:false});}
+ const C=(x,y)=>cells[y*10+x];
+ // 河流: 自北向南連通路徑(相鄰格必為hex鄰居)
+ let rx=3+Math.floor(R()*3);for(let y=0;y<8;y++){C(rx,y).t="water";if(y<7){let opts=hexNeighbors(rx,y).filter(v=>v[1]==y+1&&v[0]>=2&&v[0]<=7);let n=opts[Math.floor(R()*opts.length)];rx=n[0]}}
+ // 鐵路: 自西向東路徑,走向依省變化,跨河成橋
+ let ry=1+Math.floor(R()*6),railCells=[];let cx=0,cy=ry;
+ while(cx<9){railCells.push([cx,cy]);let opts=hexNeighbors(cx,cy).filter(v=>v[0]==cx+1);let n=opts[Math.floor(R()*opts.length)];cx=n[0];cy=n[1]}
+ railCells.push([9,cy]);
+ railCells.forEach(([x,y])=>{let c=C(x,y);c.t=(c.t=="water"?"bridge":"rail")});
+ // 長城: 北方省份生成
+ if([7,8,9,10,11,12,13,32,33,34].includes(to)){let wy=R()<.5?1:2;for(let x=2;x<=7;x++){let c=C(x,wy+(x>4?1:0));if(c.t!="water"&&c.t!="rail"&&c.t!="bridge")c.t="wall"}}
+ // 城市: 位置依省種子變化(x5-6避開出生列標籤重疊),間距>=3,不在河/鐵路/長城/山地
  let cityNames=CITIES[PROV[to][0]]||[PROV[to][0]+"城",PROV[to][0]+"港"];
- let spots=[[7,1],[8,4],[6,6]];
- cityNames.slice(0,3).forEach((nm,k)=>{let[sx,sy]=spots[k];let c=cells[sy*10+sx];c.t="city";c.city=true;c.cityName=nm;c.capital=(k==0)});
- for(let x=0;x<10;x++){let c=cells[railY*10+x];if(!c.city)c.t=(c.t=="water"?"bridge":"rail")}
- cells.filter(c=>c.city).forEach(c=>{for(let[nx,ny]of hexNeighbors(c.x,c.y)){let n=cells[ny*10+nx];if(n.t=="mount")n.t="hill"}});
+ let cand=[];for(let y=0;y<8;y++)for(let x=4;x<=6;x++){let c=C(x,y);if(!["water","rail","bridge","wall","mount"].includes(c.t))cand.push([x,y])}
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ let spots=[],need=Math.min(3,cityNames.length);
+ for(let trial=0;trial<60&&spots.length<need;trial++){spots=[];for(let sp of shuffle(cand.slice())){if(spots.length>=need)break;if(spots.every(q=>Math.abs(q[0]-sp[0])+Math.abs(q[1]-sp[1])>=3))spots.push(sp)}}
+ for(let sp of cand){if(spots.length>=need)break;if(!spots.includes(sp))spots.push(sp)}
+ cityNames.slice(0,3).forEach((nm,k)=>{let[sx,sy]=spots[k];let c=C(sx,sy);c.t="city";c.city=true;c.cityName=nm;c.capital=(k==0)});
+ // 出生列地形可走
+ cells.forEach(c=>{if((c.x<=1||c.x>=8)&&(c.t=="mount"||c.t=="water"||c.t=="wall"))c.t="plain"});
+ // 每省至少3格山地(遼北/浙江等補山地),避開城市/河/鐵路/出生列
+ let mounts=cells.filter(c=>c.t=="mount").length;
+ if(mounts<3){let pool=cells.filter(c=>c.x>=2&&c.x<=7&&!c.city&&["plain","hill","forest"].includes(c.t));
+  for(let c of pool){if(mounts>=3)break;c.t="mount";mounts++}}
+ // 城市必可達: 穿山開路(山地改丘陵)
+ const bfsReach=()=>{let seen=new Set(["0,0"]),q=[[0,0]];while(q.length){let[x,y]=q.shift();for(let[nx,ny]of hexNeighbors(x,y)){let k=nx+","+ny;if(seen.has(k)||C(nx,ny).t=="mount")continue;seen.add(k);q.push([nx,ny])}}return seen};
+ cells.filter(c=>c.city).forEach(city=>{let seen=bfsReach();if(seen.has(city.x+","+city.y))return;
+  // Dijkstra穿山成本高,沿路改丘陵
+  let dist={},prev={},q=[[0,0,0]];dist["0,0"]=0;
+  while(q.length){q.sort((a,b)=>a[0]-b[0]);let[d,x,y]=q.shift();if(x==city.x&&y==city.y)break;
+   for(let[nx,ny]of hexNeighbors(x,y)){let nd=d+(C(nx,ny).t=="mount"?50:1),k=nx+","+ny;
+    if(dist[k]===undefined||nd<dist[k]){dist[k]=nd;prev[k]=[x,y];q.push([nd,nx,ny])}}}
+  let cur=[city.x,city.y];while(cur){let c=C(cur[0],cur[1]);if(c.t=="mount")c.t="hill";cur=prev[cur[0]+","+cur[1]]}});
+ // 消除不可達孤格: 非山地孤格改山地
+ let seen2=bfsReach();cells.forEach(c=>{if(c.t!="mount"&&!c.city&&!seen2.has(c.x+","+c.y))c.t="mount"});
  B={from,to,side,atkFac,defFac,cells,units:[],turn:1,sel:null,mode:"move",over:false,hot:(G.humans||[]).includes(atkFac)&&(G.humans||[]).includes(defFac),curSide:"atk"};
- atk.forEach((g,i)=>B.units.push({g,side:"atk",x:1,y:clamp(i,0,7),mp:14,acted:false,garrison:false}));
- def.forEach((g,i)=>B.units.push({g,side:"def",x:8,y:clamp(i,0,7),mp:14,acted:false,garrison:false}));
+ // 出生分散兩列(最多10師全顯示不重疊): 行序錯開
+ const spawnPos=cols=>{let pos=[];[0,2,4,6,1,3,5,7].forEach(y=>pos.push([cols[0],y]));[1,3,5,7,0,2,4,6].forEach(y=>pos.push([cols[1],y]));return pos};
+ let ap=spawnPos([1,0]),dp=spawnPos([8,9]);
+ atk.forEach((g,i)=>B.units.push({g,side:"atk",x:ap[i][0],y:ap[i][1],mp:14,acted:false,garrison:false}));
+ def.forEach((g,i)=>B.units.push({g,side:"def",x:dp[i][0],y:dp[i][1],mp:14,acted:false,garrison:false}));
  $("#battle").classList.remove("hidden");renderBattle();
 }
 function hexDist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
