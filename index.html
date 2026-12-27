@@ -70,7 +70,7 @@ body{background:#efe0ae;color:#3a2410}
 .evt{border:3px double #8a6d1f;background:#fff8dc;border-radius:10px;padding:12px;text-align:center}
 
 
-/* v4 AI地形戰場 */
+/* v4 原作風格地形戰場 */
 .hex{background-size:cover;background-position:center;cursor:pointer}
 .hex.move{box-shadow:inset 0 0 0 4px #ffd75e;filter:brightness(1.25)}
 .hex.atk{box-shadow:inset 0 0 0 4px #ff3333;filter:brightness(1.15)}
@@ -79,7 +79,7 @@ body{background:#efe0ae;color:#3a2410}
 .citytag.held{background:#1c6fb8;color:#fff}
 .unitbox{position:relative;z-index:2;pointer-events:none}
 .unitbox .nm{font-size:8px}
-#hexwrap{background:#3d5a2a}
+#hexwrap{background:#57c81e;padding:4px 0}
 .legend{display:flex;gap:4px;flex-wrap:wrap;padding:5px 8px;background:#f7ecc4;font-size:11px;color:#5a1010}
 .legend span{border:1px solid #8a6d1f;border-radius:99px;padding:2px 7px;background:#fff8dc}
 </style></head><body>
@@ -90,7 +90,7 @@ body{background:#efe0ae;color:#3a2410}
 <button class="act" data-act="1">第二幕・抗戰前期<small>1937年7月 七七盧溝橋事變 — 以空間換時間，撐到珍珠港</small></button>
 <button class="act" data-act="2">第三幕・抗戰後期<small>1941年12月 日軍偷襲珍珠港 — 美援到來，收復失地</small></button>
 <div class="grid2"><button id="btnContinue">繼續進度</button><button id="btnLoad">讀取存檔</button><button id="btnHelp">玩法說明</button><button id="btnDex">將領圖鑑</button><button id="btnInstall">安裝離線版</button><button id="btnEvents">歷史事件</button></div>
-<p class="small">275位將領＋日軍30將領，專屬技能、歷史事件、結局評級、將領圖鑑。36省、13項資源、內政15指令、六角戰棋軍人公仔、AI地形戰場。</p></section>
+<p class="small">275位將領＋日軍30將領，專屬技能、歷史事件、結局評級、將領圖鑑。36省、13項資源、內政15指令、六角戰棋軍人公仔、原作風格地形戰場。</p></section>
 
 <section id="scrLeader" class="screen hidden"><h1 style="font-size:22px">選擇勢力領袖</h1><div class="sub" id="actName"></div><div class="grid2" id="leaders"></div><button id="backTitle" style="width:100%;margin-top:10px">返回</button></section>
 
@@ -296,7 +296,7 @@ window.pickAttackers=t=>{
  if(!gs.length)return alert("無可出征部隊");
  modal(`<h3>出征部隊（最多10師，耗1指令）</h3>`+gs.map(g=>genRow(g)).join("")+`<button style="width:100%" onclick="startBattle(${selProv},${t},'atk')">出征 ${G.provs[t].name}省</button>`);
 };
-const TERRAIN={plain:["平原",3,0,"#8fbf5a"],hill:["丘陵",5,.15,"#b8a05a"],forest:["樹林",5,.2,"#3e7a3a"],mount:["山地",99,.3,"#8a8a7a"],water:["河流",7,-.1,"#4a90c2"],rail:["鐵路",1,0,"#a09070"],city:["城市",3,.25,"#c2a878"],wall:["長城",5,.35,"#9a7a5a"]};
+const TERRAIN={plain:["平原",3,0,"#57c81e"],hill:["丘陵",5,.15,"#6fce2a"],forest:["樹林",5,.2,"#2e8b3a"],mount:["山地",99,.3,"#5a7a9a"],water:["河流",7,-.1,"#19b8e8"],rail:["鐵路",1,0,"#57c81e"],city:["城市",3,.25,"#57c81e"],wall:["長城",5,.35,"#57c81e"]};
 const CITIES={"黑龍江":["齊齊哈爾","佳木斯"],"嫩江":["齊齊哈爾","北安"],"興安":["海拉爾","滿洲里"],"松江":["哈爾濱","牡丹江"],"合江":["佳木斯","同江"],"吉林":["吉林","長春","延吉"],"遼北":["四平","遼源"],"安東":["通化","安東"],"遼寧":["瀋陽","大連","錦州"],"熱河":["承德","赤峰"],"察哈爾":["張家口","大同"],"綏遠":["歸綏","包頭"],"寧夏":["銀川","吳忠"],"甘肅":["蘭州","天水","酒泉"],"青海":["西寧","格爾木"],"新疆":["迪化","喀什","伊寧"],"西藏":["拉薩","日喀則"],"西康":["康定","雅安"],"四川":["成都","重慶","綿陽"],"雲南":["昆明","大理"],"貴州":["貴陽","遵義"],"廣西":["桂林","南寧","柳州"],"廣東":["廣州","汕頭","湛江"],"湖南":["長沙","衡陽","常德"],"湖北":["武昌","漢口","宜昌"],"江西":["南昌","九江","贛州"],"福建":["福州","廈門"],"浙江":["杭州","寧波","溫州"],"江蘇":["鎮江","南京","徐州"],"安徽":["安慶","合肥","蕪湖"],"河南":["開封","鄭州","洛陽"],"山東":["濟南","青島","煙台"],"河北":["保定","北平","天津"],"山西":["太原","大同","臨汾"],"陝西":["西安","寶雞","延安"],"台灣":["台北","台中","高雄"]};
 function seeded(seed){let a=seed*2654435761>>>0;return()=>{a=(a*1664525+1013904223)>>>0;return a/4294967296}}
 function hexNeighbors(x,y){let d=y%2?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]];return d.map(v=>[x+v[0],y+v[1]]).filter(v=>v[0]>=0&&v[0]<10&&v[1]>=0&&v[1]<8)}
@@ -565,7 +565,7 @@ window.dexDetail=id=>{let g=dexPool().find(x=>x.id==id);if(!g)return;let k=skill
  <div class="res" style="margin-top:10px">${[["帶兵能力",g.cmd],["政治手腕",g.pol],["武力",g.val],["魅力",g.cha],["忠誠",g.loyalty],["經驗",g.exp],["士兵數",fmt(g.troops)],["攻擊力",g.atk],["武裝",g.arm],["戰技",g.skill],["體力",g.stamina],["士氣",g.morale]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join("")}</div>
  <div class="evt" style="margin-top:10px"><b>【專屬技能】${k.name}</b><div class="small" style="line-height:1.7">${k.desc}<br>實裝效果：${skillLabel(g)}</div></div>
  <button style="width:100%;margin-top:10px" onclick="renderDex()">返回圖鑑</button>`)};
-window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（AI地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（275+日軍30）。</p>`);
+window.help=()=>modal(`<h3>玩法說明</h3><p class="small" style="line-height:1.8">選劇本與領袖後，點省份下令。每月指令數有限（查閱、征兵不耗）。內政15指令經營黃金/糧食/彈藥/燃料/煤鐵，軍事行動進六角戰棋：點部隊移動（原作風格地形戰場：山地不能行走、河流可渡河但耗7機動力（減半）、鐵路耗1增加移動力、平原3、丘陵樹林5；每省2-3個重要城市含省會，佔領全部城市獲勝）、點敵軍攻擊（炮兵射程3、騎兵突擊、肉搏不耗彈）、駐軍加防禦、撤退保全實力。佔領所有城市或殲滅守軍獲勝。征稅每年一次降民忠；外交求列強援助；談判停火對日軍無效；無出海口商業僅買賣糧食。每年1月人民上繳錢糧。第二期：將領Q版公仔與專屬技能（攻擊/防禦/軍費/糧食/軍工等真實加成）、16件歷史事件依年月觸發、結局S-D評級、將領圖鑑（275+日軍30）。</p>`);
 // ===== 開局流程 =====
 let selAct=0;
 $$("#scrTitle .act").forEach(b=>b.onclick=()=>{selAct=+b.dataset.act;$("#actName").textContent=ACTS[selAct].name;
