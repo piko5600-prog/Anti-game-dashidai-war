@@ -158,7 +158,8 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 #bside .bcell{text-align:center;font-size:10.5px;line-height:1.3;font-variant-numeric:tabular-nums;min-width:0}
 #bside .bcell .cl{display:block;color:#2a2a8a;font-weight:bold;font-size:10px;white-space:nowrap}
 #bside .bcell .cv{white-space:nowrap}
-#bside .bcell .cv b{color:#a01616}
+#bside .bcell .cv b{color:#a01616;display:block;font-size:10.5px}
+#bside .bcell .cd{display:block;color:#175c22;font-size:10.5px}
 #bside .bmid{display:flex;align-items:baseline;gap:7px;min-height:15px}
 #bside .bsel{flex:0 0 auto}
 #bside #binfo{flex:1 1 auto;font-size:10.5px;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
@@ -228,6 +229,11 @@ function ensureJapanGens(){if(!G||G.act==0)return;G.gens=G.gens.filter(g=>g.fac!
  JP_GENS.forEach((n,k)=>{if(G.gens.some(g=>g.name==n))return;let owned=G.provs.filter(p=>p.owner=="japan");if(!owned.length)return;
   let tr=["infantry","armored","artillery","aviation"][k%4];
   G.gens.push({name:n,era:"日本陸軍將領（中國戰區）",faction:"japan",cmd:ri(80,96),val:ri(75,92),str:80,pol:60,cha:60,troop:tr,tactic:["華北治安戰：守城防禦+25%","閃電進攻：全軍攻擊+28%","特務謀略：士氣威壓+20%","華中派遣：攻擊+24%","長期作戰：補給糧食+20%"][k%5],id:1000+k,fac:"japan",prov:owned[k%owned.length].i,alive:true,loyalty:100,exp:50,troops:Math.round(troopCap({troop:tr,fac:"japan"})*.9),atk:ri(70,95),arm:G.act==1?14:11,skill:ri(65,85),stamina:95,morale:92})})}
+function fixJapanGarrison(){if(!G||G.act==0)return; // v26 航空不單獨守省: 日軍省份必有地面守軍,不足自有餘裕省份調派
+ G.provs.filter(p=>p.owner=="japan").forEach(p=>{let gs=provGens(p.i).filter(g=>g.fac=="japan"&&g.alive&&g.troops>0);
+  if(gs.some(g=>g.troop!="aviation"))return;
+  let donor=G.gens.filter(g=>g.fac=="japan"&&g.alive&&g.troops>0&&g.troop!="aviation"&&G.provs[g.prov]&&G.provs[g.prov].owner=="japan"&&provGens(g.prov).filter(x=>x.fac=="japan"&&x.alive&&x.troop!="aviation").length>=2).sort((a,b)=>b.troops-a.troops)[0];
+  if(donor)donor.prov=p.i})}
 function usaForAct(act){return act==1?USA_GENS.filter(u=>u[0]=="陳納德"):act==2?USA_GENS:[]} // 第二幕1937-41僅陳納德飛虎隊援華,第三幕美軍10將領
 function addUsaGens(){if(!G||G.act==0)return;let want=usaForAct(G.act).map(u=>u[0]);
  G.gens=G.gens.filter(g=>g.fac!="usa"||want.includes(g.name));
@@ -352,7 +358,7 @@ function migrateForeign(){if(!G||G.act!=0)return;
 function applyWarRules(){if(!G||G.act==0)return;
  G.player="nra";G.humans=["nra"];G.humanIdx=0;
  G.provs.forEach(p=>{if(p.owner!="japan")p.owner="nra"});
- G.gens=(G.gens||[]).filter(g=>g.fac=="japan"||g.fac=="usa"||warOkAct(g.name,G.act));ensureJapanGens();addUsaGens();
+ G.gens=(G.gens||[]).filter(g=>g.fac=="japan"||g.fac=="usa"||warOkAct(g.name,G.act));ensureJapanGens();addUsaGens();fixJapanGarrison();
  let owned=G.provs.filter(p=>p.owner=="nra");
  G.gens.forEach((g,k)=>{if(g.fac!="japan"&&g.fac!="usa"){g.fac="nra";g.joined=true;if(!owned.some(p=>p.i==g.prov))g.prov=owned[k%owned.length].i}});
  G.provs.forEach(p=>{let gs=provGens(p.i).filter(g=>g.fac==p.owner).sort((a,b)=>b.pol-a.pol);if(gs[0])p.governor=gs[0].name});
@@ -360,6 +366,7 @@ function applyWarRules(){if(!G||G.act==0)return;
 function migrateHuangpu(){if(!G||G.act!=0)return;
  if((G.eventsDone||[]).includes("1926-7")){G.gens.forEach(x=>{if(isHuangpuStudent(x)&&x.joined===undefined)x.joined=false});joinHuangpu(G)}
  else G.gens.forEach(x=>{if(isHuangpuStudent(x)){x.joined=false;x.fac="nra"}})} // v24:北伐誓師前黃埔1-6期學生強制未加入(初始名單/圖鑑/隊伍零學生),舊存檔亦然
+function showBanner(msg){let d=document.createElement("div");d.textContent=msg;d.style.cssText="position:fixed;top:56px;left:50%;transform:translateX(-50%);background:linear-gradient(#a01616,#6b0d0d);color:#ffd75e;border:2px solid #d8a83a;border-radius:10px;padding:10px 18px;font-weight:bold;z-index:90;box-shadow:0 4px 14px #0009;white-space:nowrap;max-width:96vw";document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}
 function provTroops(i){return provGens(i).reduce((s,g)=>s+g.troops,0)}
 function newGame(act,facId){if(act>0){facId="nra";SETUP.humans=null}
  G={act,year:ACTS[act].y,month:ACTS[act].m,player:facId,cmds:0,taxYear:{},truce:{},over:false,provs:[],gens:[],eventsDone:[],eventLog:[],startMonths:ACTS[act].y*12+ACTS[act].m,chain:!!SETUP.chain,humans:SETUP.humans||[facId],humanIdx:0,diff:parseFloat((document.querySelector("#selDiff")||{}).value||1),goldMult:parseFloat((document.querySelector("#selGold")||{}).value||1)};
@@ -396,6 +403,7 @@ function newGame(act,facId){if(act>0){facId="nra";SETUP.humans=null}
  // 日軍將領(新創30人)
  if(act>0)ensureJapanGens();
  if(act>0)addUsaGens();
+ if(act>0)fixJapanGarrison();
  // 每省至少1名守將
  if(act==0)fixGovernors();
  G.provs.forEach(p=>{if(!provGens(p.i).some(g=>g.fac==p.owner)){let cand=G.gens.filter(g=>g.fac==p.owner&&g.joined!==false&&provGens(g.prov).filter(x=>x.fac==p.owner).length>2)[0];if(cand)cand.prov=p.i}});
@@ -416,7 +424,7 @@ function renderAll(){
  let p=G.provs[selProv],gs=provGens(selProv);
  $("#provPanel").innerHTML=`<b style="font-size:17px">${p.name}省</b> <span class="pill" style="background:${faction(p.owner).color}">${faction(p.owner).name}</span> <span class="small">司令 ${faction(p.owner).leader}・省長 ${p.governor}・${p.status}${p.auto?"・自治":""}</span>
  <div class="res" style="margin-top:7px">
- ${[["黃金",p.gold],["糧食",p.food],["彈藥",p.ammo],["燃料",p.fuel],["煤礦",p.coal],["鐵礦",p.iron],["地價",p.price],["人口(萬)",p.pop],["城市數",p.cities],["兵工廠",p.arsenal],["兵力",provTroops(selProv)],["將領數",gs.length],["人民忠誠",p.loyal]].map(x=>`<div>${x[0]}<b>${fmt(x[1])}</b></div>`).join("")}
+ ${[["黃金",p.gold],["糧食",p.food],["彈藥",p.ammo],["燃料",p.fuel],["煤礦",p.coal],["鐵礦",p.iron],["地價",p.price],["人口(萬)",p.pop],["城市總數",p.cities],["兵工廠",p.arsenal],["兵力",provTroops(selProv)],["將領數",gs.length],["人民忠誠",p.loyal]].map(x=>`<div>${x[0]}<b>${fmt(x[1])}</b></div>`).join("")}
  </div><div class="small" style="margin-top:6px">駐將：${gs.slice(0,8).map(g=>g.name).join("、")||"無"}${gs.length>8?" 等"+gs.length+"人":""}</div>`;
  const CMDS=["調動","軍事行動","運補","征稅","征兵","查閱","開發","政策","外交","談判停火","秘密行動","商業活動","練兵","慰勞","選項"];
  $("#cmdCount").textContent="指令數："+G.cmds;$("#cmds").innerHTML=CMDS.map((c,i)=>`<button data-cmd="${i}">${i+1}.${c}</button>`).join("");
@@ -508,7 +516,7 @@ function military(){
  if(G.provs[selProv].owner!=G.player)return alert("請先選我方省份出征");
  let targets=neighbors(selProv).filter(i=>G.provs[i].owner!=G.player);
  if(!targets.length)return alert("鄰近無敵省");
- modal(`<h3>軍事行動：進攻目標</h3>`+targets.map(i=>`<div class="row"><div class="grow"><b>${G.provs[i].name}省</b> ${faction(G.provs[i].owner).name}・守軍${fmt(provTroops(i))}人・城市${G.provs[i].cities}</div><button onclick="pickAttackers(${i})">進攻</button></div>`).join(""));
+ modal(`<h3>軍事行動：進攻目標</h3>`+targets.map(i=>`<div class="row"><div class="grow"><b>${G.provs[i].name}省</b> ${faction(G.provs[i].owner).name}・守軍${fmt(provGens(i).filter(g=>g.troop!="aviation").reduce((a,g)=>a+g.troops,0))}人${provGens(i).some(g=>g.troop=="aviation")?"＋飛機"+provGens(i).filter(g=>g.troop=="aviation").reduce((a,g)=>a+g.troops,0)+"架":""}・資源城市${G.provs[i].cities}・戰場重要城市${(PROV_GEO[PROV[i][0]]||{cities:[]}).cities.length}（含省會，佔領全部獲勝）</div><button onclick="pickAttackers(${i})">進攻</button></div>`).join(""));
 }
 window.pickAttackers=t=>{
  let gs=provGens(selProv).filter(g=>g.troops>0).sort((a,b)=>b.cmd-a.cmd).slice(0,10);
@@ -664,11 +672,11 @@ function renderBattle(){
    let c=B.cells[y*10+x],u=B.units.find(u=>u.x==x&&u.y==y&&u.g.troops>0);
    let cls="hex";let reach=B.sel?reachable(B.sel):{};if(B.sel&&!u&&reach[x+","+y]!==undefined&&(x!=B.sel.x||y!=B.sel.y))cls+=" move";if(B.sel&&u&&u.side!=mySide&&hexDist(B.sel,u)<=rangeOf(B.sel))cls+=" atk";
    let img=(window.TERRAIN_IMG||{})[c.t];let held=c.city&&B.units.some(v=>v.side=="atk"&&v.x==x&&v.y==y&&v.g.troops>0);
-   return `<div class="${cls}" style="background:${TERRAIN[c.t][3]}${img?`;background-image:url(${img})`:""}" onclick="hexClick(${x},${y})" title="${c.city?c.cityName+(c.capital?"(省會)":""):TERRAIN[c.t][0]}">${u?`<div class="unitbox" onclick="unitClick(event,${x},${y})" title="點鋼盔看${u.g.name}資訊">${helmetSVG(u.g,u.side)}<div class="nm" style="background:${u.side=="atk"?"#a01616":"#175c22"}">${u.g.name} ${fmt(u.g.troops)}${u.g.troop=="aviation"?"架":""}</div></div>`:""}${c.city?`<div class="citytag ${c.capital?"cap":""} ${held?"held":""}">${c.capital?"★":""}${c.cityName}</div>`:""}</div>`}).join("")}</div>`).join("")}</div>
+   return `<div class="${cls}" style="background:${TERRAIN[c.t][3]}${img?`;background-image:url(${img})`:""}" onclick="hexClick(${x},${y})" title="${c.city?c.cityName+(c.capital?"(省會)":""):TERRAIN[c.t][0]}">${u?`<div class="unitbox" onclick="unitClick(event,${x},${y})" title="點鋼盔看${u.g.name}資訊">${helmetSVG(u.g,u.side)}<div class="nm" style="background:${u.side=="atk"?"#a01616":"#175c22"};transform:translateX(${x>=9?-11:x==8?-4:x==0?11:x==1?4:0}px)">${u.g.name} ${u.g.troop=="aviation"?u.g.troops+"架":u.g.troops>=10000?(u.g.troops/10000).toFixed(1)+"萬":u.g.troops>=1000?(u.g.troops/1000).toFixed(1)+"千":u.g.troops}</div></div>`:""}${c.city?`<div class="citytag ${c.capital?"cap":""} ${held?"held":""}" style="transform:translateX(calc(-50% + ${x>=9?-10:x==0?10:0}px))">${c.capital?"★":""}${c.cityName}</div>`:""}</div>`}).join("")}</div>`).join("")}</div>
  <aside id="bside"><div class="bhead"><div class="bprov">${pv.name}省[${B.to+1}] ${G.year}年${G.month}月${B.turn}日</div>
  <div class="bvs">${faction(B.atkFac).leader} <span class="atkword">攻擊</span> ${faction(B.defFac).leader}</div>
  <div class="bdir">攻方自${B.atkDir||"西"}側進入・守方集結★${B.capitalName||""}週邊</div></div>
- <div class="bstats2">${(()=>{let fw=n=>n>=10000?(n/10000).toFixed(1)+"萬":fmt(n);return [["單位數",atkU.length,defU.length],["士兵數",fw(atkSold),fw(defSold)],["飛機",atkAir+"架",defAir+"架"],["黃金",fw(apv.gold),fw(pv.gold)],["糧食",fw(apv.food),fw(pv.food)],["彈藥",fw(apv.ammo),fw(pv.ammo)],["燃料",fw(apv.fuel),fw(pv.fuel)]]})().map(r=>`<div class="bcell"><span class="cl">${r[0]}</span><span class="cv"><b>${r[1]}</b>/${r[2]}</span></div>`).join("")}</div>
+ <div class="bstats2">${(()=>{let fw=n=>n>=10000?(n/10000).toFixed(1)+"萬":fmt(n);return [["單位數",atkU.length,defU.length],["士兵數",fw(atkSold),fw(defSold)],["飛機",atkAir+"架",defAir+"架"],["黃金",fw(apv.gold),fw(pv.gold)],["糧食",fw(apv.food),fw(pv.food)],["彈藥",fw(apv.ammo),fw(pv.ammo)],["燃料",fw(apv.fuel),fw(pv.fuel)]]})().map(r=>`<div class="bcell"><span class="cl">${r[0]}</span><span class="cv"><b>攻 ${r[1]}</b><span class="cd">守 ${r[2]}</span></span></div>`).join("")}</div>
  <div class="bmid"><div class="bsel">${B.sel?B.sel.g.name:faction(mySide=="atk"?B.atkFac:B.defFac).leader}</div>
  <div id="binfo">${B.sel?`${B.sel.g.name}（${troopName(B.sel.g)}）${troopsLabel(B.sel.g)} 機動力${B.sel.mp}・${skillLabel(B.sel.g)} — 點空格移動、點敵軍攻擊`:"點我方鋼盔下令・點任一鋼盔/兵種圖示看將領資訊"}</div></div>
  <div class="bcmds"><button onclick="bCmd('move')">〈1〉移動</button><button onclick="bCmd('attack')">〈2〉攻擊</button><button onclick="bCmd('retreat')">〈3〉撤退</button><button onclick="bCmd('garrison')">〈4〉駐軍</button><button onclick="bCmd('inspect')">〈5〉查閱</button><button onclick="endBattleTurn()">結束回合▶</button></div>
@@ -829,7 +837,7 @@ function aiTurn(){
   if(Math.random()<aggression){
    let fronts=mine.flatMap(p=>neighbors(p.i).filter(i=>G.provs[i].owner!=f).map(i=>[p.i,i]));
    if(fronts.length){let [from,to]=fronts[ri(0,fronts.length-1)];
-    if((G.humans||[G.player]).includes(G.provs[to].owner)){G.player=G.provs[to].owner;alert(`⚠️ ${faction(f).name}進攻我方${G.provs[to].name}省！`);startBattle(from,to,"def");return true}
+    if((G.humans||[G.player]).includes(G.provs[to].owner)){G.player=G.provs[to].owner;log(`⚠️ ${faction(f).name}進攻我方${G.provs[to].name}省！`);showBanner(`⚠️ ${faction(f).name}進攻我方${G.provs[to].name}省！`);startBattle(from,to,"def");return true}
     // AI對AI自動結算
     let a=provGens(from).reduce((s,g)=>s+g.troops*troopPower(g),0)*rnd(.8,1.2),d=provGens(to).reduce((s,g)=>s+g.troops*troopPower(g),0)*rnd(.9,1.3);
     if(a>d&&provGens(from).length){let old=G.provs[to].owner;G.provs[to].owner=f;provGens(from).slice(0,3).forEach(g=>g.prov=to);
@@ -932,7 +940,7 @@ function checkVictory(){
 }
 // ===== 存檔 =====
 function saveAuto(){try{G.troopVer=17;localStorage.setItem("dashidaiwar_auto",JSON.stringify(G))}catch(e){}}
-window.saveSlot=n=>{G.troopVer=17;localStorage.setItem("dashidaiwar_slot"+n,JSON.stringify(G));alert("已存檔欄位"+n);closeModal()};
+window.saveSlot=n=>{let old=localStorage.getItem("dashidaiwar_slot"+n);if(old){let label="既有進度";try{let d=JSON.parse(old);label=`${ACTS[d.act].name}・民國${d.year-1911}年${d.month}月`}catch(e){}if(!confirm(`欄位${n}已有存檔（${label}），確定覆寫？舊進度將遺失。`))return}G.troopVer=17;localStorage.setItem("dashidaiwar_slot"+n,JSON.stringify(G));alert("已存檔欄位"+n);closeModal()};
 window.loadMenu=()=>{modal(`<h3>讀取存檔</h3>`+[1,2,3].map(n=>{let s=localStorage.getItem("dashidaiwar_slot"+n);let label="空欄位";
  if(s){try{let d=JSON.parse(s);label=`${ACTS[d.act].name}・${faction(d.player).name}・民國${d.year-1911}年${d.month}月`}catch(e){label="損壞存檔"}}
  return `<div class="row"><div class="grow">欄位${n}：${label}</div><button onclick="loadSlot(${n})" ${s?"":"disabled"}>讀取</button></div>`}).join(""))};
