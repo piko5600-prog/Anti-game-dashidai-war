@@ -99,6 +99,15 @@ body{background:#efe0ae;color:#3a2410}
 .bbar{flex:0 0 auto;padding:5px 6px;gap:5px}
 .bbar button{padding:7px 2px;font-size:13px}
 #skillBanner{top:44px}
+/* v8 完全照參考圖: DOS像素地形+米黃資訊欄 */
+.hex{background-size:100% 100%!important;background-position:center!important;image-rendering:pixelated}
+#hexwrap{background:#4ed10f}
+#battle .top{background:#f2e3a1;border-bottom:3px double #8a6d1f;flex-wrap:wrap}
+.bstat{display:flex;gap:0;width:100%;font-size:11px;color:#3a2410;border-top:1px solid #8a6d1f;margin-top:3px;padding-top:3px}
+.bstat div{flex:1;text-align:center}.bstat b{color:#a01616}
+.legend{background:#f2e3a1}
+#binfo{background:#f2e3a1;color:#5a1010;font-weight:bold}
+.bbar{background:#f2e3a1}
 </style></head><body>
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="endMonth" class="hidden">結束本月▶</button></div>
 
@@ -317,7 +326,7 @@ window.pickAttackers=t=>{
  if(!gs.length)return alert("無可出征部隊");
  modal(`<h3>出征部隊（最多10師，耗1指令）</h3>`+gs.map(g=>genRow(g)).join("")+`<button style="width:100%" onclick="startBattle(${selProv},${t},'atk')">出征 ${G.provs[t].name}省</button>`);
 };
-const TERRAIN={plain:["平原",3,0,"#57c81e"],hill:["丘陵",5,.15,"#6fce2a"],forest:["樹林",5,.2,"#2e8b3a"],mount:["山地",99,.3,"#5a7a9a"],water:["河流",7,-.1,"#19b8e8"],rail:["鐵路",1,0,"#57c81e"],city:["城市",3,.25,"#57c81e"],wall:["長城",5,.35,"#57c81e"]};
+const TERRAIN={plain:["平原",3,0,"#57c81e"],hill:["丘陵",5,.15,"#6fce2a"],forest:["樹林",5,.2,"#2e8b3a"],mount:["山地",99,.3,"#5a7a9a"],water:["河流",7,-.1,"#19b8e8"],rail:["鐵路",1,0,"#57c81e"],city:["城市",3,.25,"#57c81e"],wall:["長城",5,.35,"#57c81e"],bridge:["橋樑",1,0,"#35c8e8"]};
 const CITIES={"黑龍江":["齊齊哈爾","佳木斯"],"嫩江":["齊齊哈爾","北安"],"興安":["海拉爾","滿洲里"],"松江":["哈爾濱","牡丹江"],"合江":["佳木斯","同江"],"吉林":["吉林","長春","延吉"],"遼北":["四平","遼源"],"安東":["通化","安東"],"遼寧":["瀋陽","大連","錦州"],"熱河":["承德","赤峰"],"察哈爾":["張家口","大同"],"綏遠":["歸綏","包頭"],"寧夏":["銀川","吳忠"],"甘肅":["蘭州","天水","酒泉"],"青海":["西寧","格爾木"],"新疆":["迪化","喀什","伊寧"],"西藏":["拉薩","日喀則"],"西康":["康定","雅安"],"四川":["成都","重慶","綿陽"],"雲南":["昆明","大理"],"貴州":["貴陽","遵義"],"廣西":["桂林","南寧","柳州"],"廣東":["廣州","汕頭","湛江"],"湖南":["長沙","衡陽","常德"],"湖北":["武昌","漢口","宜昌"],"江西":["南昌","九江","贛州"],"福建":["福州","廈門"],"浙江":["杭州","寧波","溫州"],"江蘇":["鎮江","南京","徐州"],"安徽":["安慶","合肥","蕪湖"],"河南":["開封","鄭州","洛陽"],"山東":["濟南","青島","煙台"],"河北":["保定","北平","天津"],"山西":["太原","大同","臨汾"],"陝西":["西安","寶雞","延安"],"台灣":["台北","台中","高雄"]};
 function seeded(seed){let a=seed*2654435761>>>0;return()=>{a=(a*1664525+1013904223)>>>0;return a/4294967296}}
 function hexNeighbors(x,y){let d=y%2?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]];return d.map(v=>[x+v[0],y+v[1]]).filter(v=>v[0]>=0&&v[0]<10&&v[1]>=0&&v[1]<8)}
@@ -346,7 +355,7 @@ function startBattle(from,to,side){
  let cityNames=CITIES[PROV[to][0]]||[PROV[to][0]+"城",PROV[to][0]+"港"];
  let spots=[[7,1],[8,4],[6,6]];
  cityNames.slice(0,3).forEach((nm,k)=>{let[sx,sy]=spots[k];let c=cells[sy*10+sx];c.t="city";c.city=true;c.cityName=nm;c.capital=(k==0)});
- for(let x=0;x<10;x++){let c=cells[railY*10+x];if(!c.city)c.t="rail"}
+ for(let x=0;x<10;x++){let c=cells[railY*10+x];if(!c.city)c.t=(c.t=="water"?"bridge":"rail")}
  cells.filter(c=>c.city).forEach(c=>{for(let[nx,ny]of hexNeighbors(c.x,c.y)){let n=cells[ny*10+nx];if(n.t=="mount")n.t="hill"}});
  B={from,to,side,atkFac,defFac,cells,units:[],turn:1,sel:null,mode:"move",over:false,hot:(G.humans||[]).includes(atkFac)&&(G.humans||[]).includes(defFac),curSide:"atk"};
  atk.forEach((g,i)=>B.units.push({g,side:"atk",x:1,y:clamp(i,0,7),mp:14,acted:false,garrison:false}));
@@ -356,7 +365,8 @@ function startBattle(from,to,side){
 function hexDist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
 function renderBattle(){
  let el=$("#battle");let mySide=B.hot?B.curSide:(B.side=="atk"?"atk":"def");
- el.innerHTML=`<div class="top"><b>${G.provs[B.to].name}省戰役</b><span class="pill">第${B.turn}天</span><span class="pill">${faction(B.atkFac).name}攻 / ${faction(B.defFac).name}守</span></div>
+ let atkU=B.units.filter(u=>u.side=="atk"&&u.g.troops>0),defU=B.units.filter(u=>u.side=="def"&&u.g.troops>0),pv=G.provs[B.to];
+ el.innerHTML=`<div class="top"><b>${pv.name}省[${B.to+1}]</b><span class="pill">${G.year}年${G.month}月 第${B.turn}天</span><span class="pill">${faction(B.atkFac).leader} <span style="color:#c00;font-weight:bold">攻擊</span> ${faction(B.defFac).leader}</span><div class="bstat"><div>單位數 <b>${atkU.length}</b>/${defU.length}</div><div>士兵數 <b>${fmt(atkU.reduce((a,u)=>a+u.g.troops,0))}</b>/${fmt(defU.reduce((a,u)=>a+u.g.troops,0))}</div><div>黃金 <b>${fmt(pv.gold)}</b></div><div>糧食 <b>${fmt(pv.food)}</b></div><div>彈藥 <b>${fmt(pv.ammo)}</b></div><div>燃料 <b>${fmt(pv.fuel)}</b></div></div></div>
  <div id="skillSlot">${B.banner?`<div id="skillBanner">${B.banner}</div>`:""}</div><div id="hexwrap">${Array.from({length:8},(_,y)=>`<div class="hexrow" style="margin-left:0">${Array.from({length:10},(_,x)=>{
    let c=B.cells[y*10+x],u=B.units.find(u=>u.x==x&&u.y==y&&u.g.troops>0);
    let cls="hex";let reach=B.sel?reachable(B.sel):{};if(B.sel&&!u&&reach[x+","+y]!==undefined&&(x!=B.sel.x||y!=B.sel.y))cls+=" move";if(B.sel&&u&&u.side!=mySide&&hexDist(B.sel,u)<=rangeOf(B.sel))cls+=" atk";
