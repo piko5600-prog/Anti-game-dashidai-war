@@ -212,6 +212,22 @@ table.gentable td{border-radius:0!important}table.gentable td.unit{white-space:n
 #bside .bcmds button{padding:5px 0}
 #skillBanner{top:10px}
 }
+
+/* v36 出征選人 */
+.pickhead{position:sticky;top:-14px;background:#f7ecc4;z-index:3;padding:10px 0 6px;margin:-14px 0 6px;border-bottom:2px solid #8a6d1f}
+.pickhead h3{margin:0 0 4px;font-size:19px}
+.pickfoot{position:sticky;bottom:-14px;background:#f7ecc4;z-index:3;padding:8px 0 14px;margin:8px 0 -14px;border-top:2px solid #8a6d1f;display:flex;gap:8px}
+.pickfoot button{flex:1;padding:13px 4px;font-size:16px;font-weight:bold}
+#pickGo{background:#a01616;color:#ffd75e}
+.pickrow{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:6px 8px;margin:5px 0;background:#fff8dc;color:#3a2410;border:2px solid #c9a84a;border-radius:10px;min-height:56px}
+.pickrow .port{width:42px;height:42px;flex:0 0 42px}
+.pickrow .grow{flex:1;min-width:0}
+.pickrow .nm{font-size:17px;font-weight:bold;color:#075a5a}
+.pickrow .small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pickbox{flex:0 0 34px;width:34px;height:34px;border:2.5px solid #8a6d1f;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;background:#fff}
+.pickrow.sel{border-color:#a01616;background:#ffe9a8;box-shadow:0 0 0 2px #a0161655}
+.pickrow.sel .pickbox{background:#a01616;border-color:#a01616}
+.pickrow:not(.sel){opacity:.72}
 </style></head><body>
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="sfxBtn" title="戰鬥音效開關" style="padding:6px 9px">🔊</button><button id="endMonth" class="hidden">結束本月▶</button></div>
 
@@ -650,10 +666,26 @@ function military(){
  if(!targets.length)return alert("鄰近無敵省");
  modal(`<h3>軍事行動：進攻目標</h3>`+targets.map(i=>`<div class="row"><div class="grow"><b>${G.provs[i].name}省</b> ${faction(G.provs[i].owner).name}・守軍${fmt(provGens(i).filter(g=>g.troop!="aviation").reduce((a,g)=>a+g.troops,0))}人${provGens(i).some(g=>g.troop=="aviation")?"＋飛機"+provGens(i).filter(g=>g.troop=="aviation").reduce((a,g)=>a+g.troops,0)+"架":""}・資源城市${G.provs[i].cities}・戰場重要城市${(PROV_GEO[PROV[i][0]]||{cities:[]}).cities.length}（含省會，佔領全部獲勝）</div><button onclick="pickAttackers(${i})">進攻</button></div>`).join(""));
 }
+let pickSel=new Set(),pickTarget=null;
 window.pickAttackers=t=>{
- let gs=provGens(selProv).filter(g=>g.troops>0).sort((a,b)=>b.cmd-a.cmd).slice(0,10);
+ let gs=provGens(selProv).filter(g=>g.fac==G.player&&g.troops>0).sort((a,b)=>b.cmd-a.cmd);
  if(!gs.length)return alert("無可出征部隊");
- modal(`<h3>出征部隊（最多10師，耗1指令）</h3>`+gs.map(g=>genRow(g)).join("")+`<button style="width:100%" onclick="startBattle(${selProv},${t},'atk')">出征 ${G.provs[t].name}省</button>`);
+ pickTarget=t;pickSel=new Set(gs.slice(0,10).map(g=>g.id));
+ modal(`<div class="pickhead"><h3>出征部隊（最多10師，耗1指令）</h3><div class="small">點將領勾選／取消出戰・已選 <b id="pickCount">${pickSel.size}</b>／10 師</div></div>`
+ +gs.map(g=>`<button type="button" class="pickrow${pickSel.has(g.id)?" sel":""}" data-pick="${g.id}" aria-pressed="${pickSel.has(g.id)}" onclick="togglePick(${g.id})"><span class="pickbox">${pickSel.has(g.id)?"✓":""}</span>${imgTag(g.name,'port',g)}<span class="grow"><span class="nm">${g.name}</span> <span class="small">${troopName(g)}・帶兵${g.cmd}・忠誠${g.loyalty}</span><div class="small">${troopsLabel(g)}・攻擊${g.atk}・士氣${g.morale}・${skillLabel(g)}</div></span></button>`).join("")
+ +`<div class="pickfoot"><button type="button" onclick="closeModal()">取消</button><button type="button" id="pickGo" onclick="confirmPick()">出征 ${G.provs[t].name}省（<span id="pickGoCount">${pickSel.size}</span>師）</button></div>`,true);
+};
+window.togglePick=id=>{
+ if(pickSel.has(id))pickSel.delete(id);
+ else{if(pickSel.size>=10)return alert("最多出征10師，請先取消一位");pickSel.add(id)}
+ let el=document.querySelector(`[data-pick="${id}"]`);
+ if(el){el.classList.toggle("sel",pickSel.has(id));el.setAttribute("aria-pressed",pickSel.has(id));el.querySelector(".pickbox").textContent=pickSel.has(id)?"✓":""}
+ let c=$("#pickCount"),gc=$("#pickGoCount");if(c)c.textContent=pickSel.size;if(gc)gc.textContent=pickSel.size;
+ let go=$("#pickGo");if(go)go.disabled=!pickSel.size;
+};
+window.confirmPick=()=>{
+ if(!pickSel.size)return alert("請至少勾選一位出戰將領");
+ startBattle(selProv,pickTarget,'atk',[...pickSel]);
 };
 const TERRAIN={plain:["平原",3,0,"#57c81e"],hill:["丘陵",5,.15,"#c9a24a"],forest:["樹林",5,.2,"#2e8b3a"],mount:["山地",99,.3,"#5a7a9a"],water:["河流",7,-.1,"#19b8e8"],rail:["鐵路",1,0,"#57c81e"],city:["城市",3,.25,"#57c81e"],wall:["長城",5,.35,"#57c81e"],bridge:["橋樑",1,0,"#35c8e8"]};
 const CITIES={"黑龍江":["齊齊哈爾","佳木斯"],"嫩江":["齊齊哈爾","北安"],"興安":["海拉爾","滿洲里"],"松江":["哈爾濱","牡丹江"],"合江":["佳木斯","同江"],"吉林":["吉林","長春","延吉"],"遼北":["四平","遼源"],"安東":["通化","安東"],"遼寧":["瀋陽","大連","錦州"],"熱河":["承德","赤峰"],"察哈爾":["張家口","大同"],"綏遠":["歸綏","包頭"],"寧夏":["銀川","吳忠"],"甘肅":["蘭州","天水","酒泉"],"青海":["西寧","格爾木"],"新疆":["迪化","喀什","伊寧"],"西藏":["拉薩","日喀則"],"西康":["康定","雅安"],"四川":["成都","重慶","綿陽"],"雲南":["昆明","大理"],"貴州":["貴陽","遵義"],"廣西":["桂林","南寧","柳州"],"廣東":["廣州","汕頭","湛江"],"湖南":["長沙","衡陽","常德"],"湖北":["武昌","漢口","宜昌"],"江西":["南昌","九江","贛州"],"福建":["福州","廈門"],"浙江":["杭州","寧波","溫州"],"江蘇":["鎮江","南京","徐州"],"安徽":["安慶","合肥","蕪湖"],"河南":["開封","鄭州","洛陽"],"山東":["濟南","青島","煙台"],"河北":["保定","北平","天津"],"山西":["太原","大同","臨汾"],"陝西":["西安","寶雞","延安"],"台灣":["台北","台中","高雄"]};
@@ -709,10 +741,10 @@ const PROV_GEO={
 "山西":{w:[30,35,15,20],mb:"e",rn:"黃河・汾河",river:[_V(1),_V(5,1,7)],ln:"同蒲線・正太線",rail:[_V(6),_H(3,6,9)],wall:_H(1,2,8),cities:[["太原",6,3],["大同",6,2],["臨汾",6,6]]},
 "陝西":{w:[35,35,15,15],mb:"n",rn:"黃河・渭河",river:[_V(8),_H(4,0,8)],ln:"隴海線",rail:[_H(5,0,8)],wall:_P("2,1 3,1 4,1 5,1 6,1 7,2 8,2"),cities:[["西安",6,5],["寶雞",3,5],["延安",6,2]]},
 "台灣":{w:[30,20,25,25],mb:"e",rn:"濁水溪",river:[_H(4,2,7)],ln:"縱貫線",rail:[_V(2)],cities:[["台北",2,1],["台中",2,3],["高雄",2,6]]}};
-function startBattle(from,to,side){playSfx("drum");
+function startBattle(from,to,side,pickIds){playSfx("drum");
  if(side=="atk"&&!spend(1))return;closeModal();
  let atkFac=side=="atk"?G.player:G.provs[from].owner, defFac=G.provs[to].owner;
- let atk=provGens(from).filter(g=>g.fac==atkFac&&g.troops>0).sort((a,b)=>b.cmd-a.cmd).slice(0,10);
+ let atk=provGens(from).filter(g=>g.fac==atkFac&&g.troops>0&&(!pickIds||pickIds.includes(g.id))).sort((a,b)=>b.cmd-a.cmd).slice(0,10);
  let def=provGens(to).filter(g=>g.fac==defFac&&g.troops>0).sort((a,b)=>b.cmd-a.cmd).slice(0,10);
  // 六角戰場 10x8: 依民國時期各省地理逐省制定(地形比例/河流/鐵路/城市省會位置/長城)
  let geo=PROV_GEO[PROV[to][0]]||{w:[50,20,15,15],rn:"河流",river:[_V(5)],ln:null,rail:null,cities:(CITIES[PROV[to][0]]||[]).map((n,k)=>[n,5,2+k*2])};
