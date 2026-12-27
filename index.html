@@ -7,9 +7,8 @@ button{font:inherit;cursor:pointer;border:1px solid #c9a227;background:#3a2410;c
 h1{text-align:center;color:#ffd75e;margin:14px 0 4px;font-size:30px;letter-spacing:2px}.sub{text-align:center;color:#d8c08a;margin-bottom:14px}
 .act{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;background:linear-gradient(135deg,#7a1f1f,#40200c);font-size:18px}.act small{display:block;color:#e8d5a0;font-size:13px;margin-top:4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.leader{display:flex;gap:8px;align-items:center;text-align:left;padding:8px}.leader img,.port{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #c9a227;background:#553}
-#map{position:relative;height:430px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 75% 20%,#7fae5a,#4a7a3a 45%,#2e5a34);border:2px solid #c9a227}
-#map:before{content:"";position:absolute;right:0;top:0;width:34%;height:100%;background:linear-gradient(100deg,transparent,#1c5a8a 45%);opacity:.85}
-.prov{position:absolute;transform:translate(-50%,-50%);border-radius:8px;padding:2px 5px;font-size:11px;line-height:1.15;border:1.5px solid #0009;color:#fff;text-shadow:0 1px 2px #000;min-width:38px;text-align:center;z-index:2}
+#map{position:relative;height:430px;border-radius:14px;overflow:hidden;background:#79a85a center/100% 100% no-repeat;border:2px solid #c9a227}
+.prov{position:absolute;transform:translate(-50%,-50%);border-radius:8px;padding:2px 4px;font-size:11px;line-height:1.15;border:1.5px solid #fff9;color:#fff;text-shadow:0 1px 2px #000;min-width:36px;text-align:center;z-index:2;opacity:.92;box-shadow:0 1px 3px #0008}
 .prov.sel{outline:3px solid #ffd75e;z-index:3}.prov small{display:block;font-size:9px;opacity:.9}
 .panel{background:#2a1a0d;border:1px solid #c9a227;border-radius:12px;padding:10px;margin-top:8px}
 .res{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;font-size:12px}.res div{background:#0006;border-radius:7px;padding:5px}.res b{display:block;color:#ffd75e;font-size:14px}
@@ -23,6 +22,39 @@ h1{text-align:center;color:#ffd75e;margin:14px 0 4px;font-size:30px;letter-spaci
 .unit{width:34px;height:34px;border-radius:50%;border:3px solid #fff;object-fit:cover;background:#864}.unitbox{text-align:center;font-size:9px;color:#fff;text-shadow:0 1px 2px #000;line-height:1}
 .bbar{display:flex;gap:6px;padding:8px;background:#2a1a0d;flex-wrap:wrap}.bbar button{flex:1}
 @media(max-width:380px){#map{height:390px}.prov{font-size:10px;min-width:34px}.cmds button{font-size:12px}}
+
+/* 原作版型重製 v2 */
+body{background:#efe0ae;color:#3a2410}
+.top{background:linear-gradient(#f7ecc4,#e8d48f);border-bottom:3px double #8a6d1f;color:#5a1010}
+.top b{color:#8a1010}.pill{background:#fff8dc;border-color:#8a6d1f;color:#5a1010}
+#scrTitle,#scrLeader{background:radial-gradient(circle at 50% 30%,#b81f1f,#7a0d0d 70%);min-height:calc(100dvh - 52px);border:4px double #d8a83a;margin:6px;border-radius:8px}
+#scrTitle h1,#scrLeader h1{color:#ffd75e;text-shadow:2px 2px #400}
+#scrTitle .sub,#scrLeader .sub{color:#ffe9b0}
+.act{background:linear-gradient(135deg,#a01616,#6b0d0d);border:2px solid #d8a83a;color:#ffe9b0}
+.act small{color:#f3d98a}
+#scrTitle .grid2 button,#backTitle{background:#7a0d0d;color:#ffe9b0;border-color:#d8a83a}
+#scrTitle .small{color:#f3d98a}
+.leader{background:#8a1010;border:2px solid #d8a83a;color:#ffe9b0;flex-direction:column;text-align:center}
+.leader img{width:64px;height:80px;border-radius:50%;border:3px solid #d8a83a}
+.leader .small{color:#f3d98a}
+#map{height:400px;border:3px double #8a6d1f;border-radius:6px}
+.prov{font-size:10px;min-width:30px;padding:1px 3px;border-radius:5px}
+.panel{background:#f7ecc4;border:2px solid #8a6d1f;color:#3a2410;border-radius:6px}
+.panel .small{color:#6b4a1a}
+.res div{background:#fff8dc;border:1px solid #c9a84a;color:#6b1010}
+.res b{color:#a01616}
+#cmdPrompt{background:#f7ecc4;border:2px solid #8a6d1f;border-radius:6px;padding:7px 10px;margin-top:8px;color:#5a1010;font-weight:bold;display:flex;justify-content:space-between}
+.cmds button{background:#f7ecc4;color:#5a1010;border-color:#8a6d1f}
+#log{background:#fff8dc;color:#5a3a10;border:1px solid #c9a84a}
+.sheet{background:#f7ecc4;color:#3a2410;border-color:#8a6d1f}
+.sheet .small{color:#6b4a1a}
+.row{background:linear-gradient(90deg,#0e7a7a22,#fff8dc);border-bottom:1px solid #0e7a7a66;padding:7px}
+.row b{color:#075a5a}
+#battle{background:#efe0ae;color:#3a2410}
+#battle .top{background:linear-gradient(#f7ecc4,#e8d48f)}
+.bbar{background:#f7ecc4;border-top:2px solid #8a6d1f}
+.bbar button{background:#fff8dc;color:#5a1010}
+@media(max-width:380px){#map{height:370px}.prov{font-size:9px;min-width:27px}}
 </style></head><body>
 <div class="top"><b>大時代的故事</b><span class="pill" id="datePill">戰棋版</span><span class="pill" id="cmdPill"></span><span style="flex:1"></span><button id="endMonth" class="hidden">結束本月▶</button></div>
 
@@ -35,17 +67,17 @@ h1{text-align:center;color:#ffd75e;margin:14px 0 4px;font-size:30px;letter-spaci
 
 <section id="scrLeader" class="screen hidden"><h1 style="font-size:22px">選擇勢力領袖</h1><div class="sub" id="actName"></div><div class="grid2" id="leaders"></div><button id="backTitle" style="width:100%;margin-top:10px">返回</button></section>
 
-<section id="scrGame" class="screen hidden"><div id="map"></div><div class="panel" id="provPanel"></div><div class="cmds" id="cmds"></div><div id="log"></div></section>
+<section id="scrGame" class="screen hidden"><div id="map"></div><div class="panel" id="provPanel"></div><div id="cmdPrompt"><span>司令，請下命令？（1-15）</span><span id="cmdCount"></span></div><div class="cmds" id="cmds"></div><div id="log"></div></section>
 
 <div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
 <div id="battle" class="hidden"></div>
-<script src="roster.js"></script>
+<script src="roster.js"></script><script src="map.js"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
 const fmt=n=>Math.round(n).toLocaleString();
 // 省份: 名,x,y,人口萬,城市,出海口,地形
-const PROV=[["黑龍江",72,7,300,3,0,"plain"],["嫩江",66,13,250,2,0,"plain"],["興安",58,10,80,1,0,"mount"],["松江",78,14,350,3,0,"plain"],["合江",86,12,200,2,0,"forest"],["吉林",80,20,500,4,0,"plain"],["遼北",72,21,400,3,0,"plain"],["安東",80,27,300,2,1,"hill"],["遼寧",70,28,700,5,1,"plain"],["熱河",62,27,350,2,0,"hill"],["察哈爾",53,27,300,2,0,"plain"],["綏遠",44,26,250,2,0,"plain"],["寧夏",36,31,120,1,0,"plain"],["甘肅",27,34,500,3,0,"hill"],["青海",18,36,150,1,0,"mount"],["新疆",8,24,400,3,0,"plain"],["西藏",12,52,200,1,0,"mount"],["西康",24,55,200,1,0,"mount"],["四川",33,57,4000,8,0,"hill"],["雲南",27,70,900,4,0,"mount"],["貴州",38,68,800,3,0,"mount"],["廣西",47,74,1200,4,1,"hill"],["廣東",58,76,2500,7,1,"plain"],["湖南",50,62,2200,6,0,"hill"],["湖北",54,52,2000,6,0,"plain"],["江西",62,62,1500,5,0,"hill"],["福建",68,68,1100,4,1,"mount"],["浙江",70,56,1800,6,1,"plain"],["江蘇",68,46,2800,8,1,"plain"],["安徽",60,47,1800,5,0,"plain"],["河南",54,40,2500,6,0,"plain"],["山東",64,36,2800,7,1,"plain"],["河北",60,31,2200,6,1,"plain"],["山西",50,34,1100,4,0,"mount"],["陝西",42,41,900,4,0,"hill"],["台灣",76,78,500,4,1,"mount"]];
+const PROV=[["黑龍江",79,10,300,3,0,"plain"],["嫩江",73,17,250,2,0,"plain"],["興安",66,14,80,1,0,"mount"],["松江",85,17,350,3,0,"plain"],["合江",92,12,200,2,0,"forest"],["吉林",84,24,500,4,0,"plain"],["遼北",75,23,400,3,0,"plain"],["安東",84,32,300,2,1,"hill"],["遼寧",74,32,700,5,1,"plain"],["熱河",67,27,350,2,0,"hill"],["察哈爾",60,31,300,2,0,"plain"],["綏遠",52,32,250,2,0,"plain"],["寧夏",46,39,120,1,0,"plain"],["甘肅",37,41,500,3,0,"hill"],["青海",30,48,150,1,0,"mount"],["新疆",14,37,400,3,0,"plain"],["西藏",17,56,200,1,0,"mount"],["西康",37,61,200,1,0,"mount"],["四川",46,59,4000,8,0,"hill"],["雲南",43,75,900,4,0,"mount"],["貴州",52,71,800,3,0,"mount"],["廣西",57,78,1200,4,1,"hill"],["廣東",66,78,2500,7,1,"plain"],["湖南",58,66,2200,6,0,"hill"],["湖北",60,57,2000,6,0,"plain"],["江西",66,64,1500,5,0,"hill"],["福建",72,70,1100,4,1,"mount"],["浙江",76,60,1800,6,1,"plain"],["江蘇",73,51,2800,8,1,"plain"],["安徽",67,55,1800,5,0,"plain"],["河南",61,49,2500,6,0,"plain"],["山東",71,43,2800,7,1,"plain"],["河北",65,37,2200,6,1,"plain"],["山西",57,41,1100,4,0,"mount"],["陝西",51,47,900,4,0,"hill"],["台灣",88,80,500,4,1,"mount"]];
 const FACTIONS=[
 {id:"nra",leader:"蔣中正",name:"國民革命軍",color:"#1c6fb8",home:"廣東",provs:["廣東","廣西"]},
 {id:"feng",leader:"張作霖",name:"奉系",color:"#8a2be2",home:"遼寧",provs:["遼寧","吉林","黑龍江","熱河","安東","遼北","松江","合江","嫩江","興安"]},
@@ -111,16 +143,16 @@ function show(id){["scrTitle","scrLeader","scrGame"].forEach(s=>$("#"+s).classLi
 function renderAll(){
  $("#datePill").textContent=`民國${G.year-1911}年${G.month}月・${faction(G.player).name}`;
  $("#cmdPill").textContent=`指令數 ${G.cmds}`;
- let map=$("#map");map.innerHTML="";
+ let map=$("#map");if(window.CHINA_MAP)map.style.backgroundImage=`url(${window.CHINA_MAP})`;map.innerHTML="";
  G.provs.forEach((p,i)=>{let b=document.createElement("button");b.className="prov"+(i==selProv?" sel":"");b.style.left=PROV[i][1]+"%";b.style.top=PROV[i][2]+"%";b.style.background=faction(p.owner).color;
-  b.innerHTML=`${p.name}<small>${fmt(provTroops(i)/1000)}k兵</small>`;b.onclick=()=>{selProv=i;renderAll()};map.appendChild(b)});
+  b.innerHTML=`${p.name}`;b.title=`${p.name} ${fmt(provTroops(i))}兵`;b.onclick=()=>{selProv=i;renderAll()};map.appendChild(b)});
  let p=G.provs[selProv],gs=provGens(selProv);
  $("#provPanel").innerHTML=`<b style="font-size:17px">${p.name}省</b> <span class="pill" style="background:${faction(p.owner).color}">${faction(p.owner).name}</span> <span class="small">司令 ${faction(p.owner).leader}・省長 ${p.governor}・${p.status}${p.auto?"・自治":""}</span>
  <div class="res" style="margin-top:7px">
  ${[["黃金",p.gold],["糧食",p.food],["彈藥",p.ammo],["燃料",p.fuel],["煤礦",p.coal],["鐵礦",p.iron],["地價",p.price],["人口(萬)",p.pop],["城市數",p.cities],["兵工廠",p.arsenal],["兵力",provTroops(selProv)],["將領數",gs.length],["人民忠誠",p.loyal]].map(x=>`<div>${x[0]}<b>${fmt(x[1])}</b></div>`).join("")}
  </div><div class="small" style="margin-top:6px">駐將：${gs.slice(0,8).map(g=>g.name).join("、")||"無"}${gs.length>8?" 等"+gs.length+"人":""}</div>`;
  const CMDS=["調動","軍事行動","運補","征稅","征兵","查閱","開發","政策","外交","談判停火","秘密行動","商業活動","練兵","慰勞","選項"];
- $("#cmds").innerHTML=CMDS.map((c,i)=>`<button data-cmd="${i}">${i+1}.${c}</button>`).join("");
+ $("#cmdCount").textContent="指令數："+G.cmds;$("#cmds").innerHTML=CMDS.map((c,i)=>`<button data-cmd="${i}">${i+1}.${c}</button>`).join("");
  $$("#cmds button").forEach(b=>b.onclick=()=>doCmd(+b.dataset.cmd));
 }
 function modal(html){$("#sheet").innerHTML=html+`<button style="width:100%;margin-top:12px" onclick="closeModal()">關閉</button>`;$("#modal").classList.remove("hidden")}
